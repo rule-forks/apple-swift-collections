@@ -31,9 +31,17 @@ let package = Package(
         .trait(name: "UnstableSortedCollections", description: "SortedSet and SortedDictionary, which may change in any version"),
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear"]),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/hash-table", branch: "main"),
+        .package(url: "https://github.com/rule-codes/memory", branch: "main"),
         .package(url: "https://github.com/rule-codes/heap", branch: "main"),
         .package(url: "https://github.com/rule-codes/index", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ownership", branch: "main"),
+        .package(url: "https://github.com/rule-codes/set", branch: "main"),
+        .package(url: "https://github.com/rule-codes/storage", branch: "main", traits: ["Memory"]),
+        .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
     ],
     targets: [
         .target(
@@ -155,7 +163,18 @@ let package = Package(
         .target(
             name: "OrderedCollections",
             dependencies: [
-                .target(name: "InternalCollectionsUtilities")
+                .target(name: "InternalCollectionsUtilities"),
+                .product(name: "Buffer", package: "buffer"),
+                .product(name: "Buffer Linear", package: "buffer"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Hash Table Indexed", package: "hash-table"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Set", package: "set"),
+                .product(name: "Set Ordered", package: "set"),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Tagged", package: "tagged"),
             ]
         ),
         .testTarget(
@@ -164,6 +183,13 @@ let package = Package(
                 .target(name: "OrderedCollections"),
                 .target(name: "_CollectionsTestSupport"),
             ]
+        ),
+        .testTarget(
+            name: "OrderedCollections Fork Tests",
+            dependencies: [
+                .target(name: "OrderedCollections")
+            ],
+            path: "Fork Tests/OrderedCollections"
         ),
         .target(
             name: "_RopeModule",
@@ -283,7 +309,6 @@ let apple = [
     "HashTreeCollections",
     "HashTreeCollectionsTests",
     "HeapTests",
-    "OrderedCollections",
     "OrderedCollectionsTests",
     "_RopeModule",
     "RopeModuleTests",

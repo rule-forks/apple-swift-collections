@@ -11,6 +11,7 @@ Code that is written against Apple's library builds against this one when its ma
 | Module | What gives it here |
 |---|---|
 | `HeapModule` | a wrapper that holds a `Heap.DoubleEnded` of [heap](https://github.com/rule-codes/heap), copied when it is written while shared |
+| `OrderedCollections` | `OrderedSet` over the ordered set of [set](https://github.com/rule-codes/set), copied when it is written while shared; `OrderedDictionary` holds an `OrderedSet` of its keys beside an array of its values, as Apple's does |
 | Every other module | Apple's code |
 
 ```swift
@@ -39,9 +40,15 @@ Name the branch `main`: there are no version tags until rule.codes' packages hav
 
 The traits `UnstableContainersPreview`, `UnstableHashedContainers` and `UnstableSortedCollections` are off by default, as in Apple's package.
 
+Every test file of Apple's that is here is unchanged.
+
 The fork's own tests, in `Fork Tests`, cover what Apple's tests do not reach.
 
 No rule.codes package depends on this one.
+
+## What differs from swift-collections
+
+- compile `Tests/OrderedCollectionsTests/HashTable/HashTableTests.swift`: its 22 tests are of `_HashTable`, the hash table inside Apple's module. Members are found through [hash-table](https://github.com/rule-codes/hash-table) here, so that type is gone; the tests are of internals, not of the API.
 
 ## License
 
