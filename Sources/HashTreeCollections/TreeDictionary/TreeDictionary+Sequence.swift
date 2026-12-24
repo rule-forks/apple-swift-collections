@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,69 +9,45 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 
-extension TreeDictionary: Sequence {
-  /// The element type of a dictionary: a tuple containing an individual
-  /// key-value pair.
-  public typealias Element = (key: Key, value: Value)
+// Changed by rule-forks from the original. The changes are in the history of this repository.
 
-  /// The type that allows iteration over a persistent dictionary's elements.
-  @frozen
-  @safe
-  public struct Iterator {
-    // Fixed-stack iterator for traversing a hash tree.
-    // The iterator performs a pre-order traversal, with items at a node visited
-    // before any items within children.
+public import Dictionary_Persistent
 
-    @usableFromInline
-    internal typealias _UnsafeHandle = _Node.UnsafeHandle
+extension TreeDictionary: Swift.Sequence {
+    public typealias Element = (key: Key, value: Value)
 
-    @usableFromInline
-    @unsafe
-    internal var _it: _HashTreeIterator
+    @frozen
+    public struct Iterator {
+        @usableFromInline
+        internal var _base: __DictionaryPersistent<_Member<Key>, Value>.Iterator
+
+        @inlinable
+        internal init(_base: __DictionaryPersistent<_Member<Key>, Value>.Iterator) {
+            self._base = _base
+        }
+    }
 
     @inlinable
-    internal init(_root: _RawHashNode) {
-      unsafe self._it = _HashTreeIterator(root: _root)
+    public var underestimatedCount: Int {
+        _dictionary.underestimatedCount
     }
-  }
 
-  /// A value less than or equal to the number of elements in the sequence,
-  /// calculated nondestructively.
-  ///
-  /// - Complexity: O(1)
-  @inlinable
-  public var underestimatedCount: Int {
-    _root.count
-  }
-
-  /// Returns an iterator over the elements of this collection.
-  ///
-  /// - Complexity: O(1)
-  @inlinable
-  public __consuming func makeIterator() -> Iterator {
-    return Iterator(_root: _root.raw)
-  }
+    @inlinable
+    public __consuming func makeIterator() -> Iterator {
+        Iterator(_base: _dictionary.makeIterator())
+    }
 }
 
-extension TreeDictionary.Iterator: @unchecked Sendable
-where Key: Sendable, Value: Sendable {}
+extension TreeDictionary.Iterator: Sendable where Key: Sendable, Value: Sendable {}
 
 extension TreeDictionary.Iterator: IteratorProtocol {
-  /// The element type of a dictionary: a tuple containing an individual
-  /// key-value pair.
-  public typealias Element = (key: Key, value: Value)
+    public typealias Element = (key: Key, value: Value)
 
-  /// Advances to the next element and returns it, or `nil` if no next
-  /// element exists.
-  ///
-  /// Once `nil` has been returned, all subsequent calls return `nil`.
-  ///
-  /// - Complexity: O(1)
-  @inlinable
-  public mutating func next() -> Element? {
-    guard let (node, slot) = unsafe _it.next() else { return nil }
-    return unsafe _UnsafeHandle.read(node) { unsafe $0[item: slot] }
-  }
+    @inlinable
+    public mutating func next() -> Element? {
+        guard let element = _base.next() else { return nil }
+        return (element.key.base, element.value)
+    }
 }

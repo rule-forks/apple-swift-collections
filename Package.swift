@@ -31,9 +31,16 @@ let package = Package(
         .trait(name: "UnstableSortedCollections", description: "SortedSet and SortedDictionary, which may change in any version"),
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/dictionary", branch: "main", traits: ["Persistent"]),
+        .package(url: "https://github.com/rule-codes/empty", branch: "main"),
+        .package(url: "https://github.com/rule-codes/hash-trie", branch: "main"),
         .package(url: "https://github.com/rule-codes/heap", branch: "main"),
         .package(url: "https://github.com/rule-codes/index", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ownership", branch: "main"),
+        .package(url: "https://github.com/rule-codes/set", branch: "main", traits: ["Persistent"]),
+        .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
     ],
     targets: [
         .target(
@@ -120,7 +127,15 @@ let package = Package(
         .target(
             name: "HashTreeCollections",
             dependencies: [
-                .target(name: "InternalCollectionsUtilities")
+                .target(name: "InternalCollectionsUtilities"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Dictionary Persistent", package: "dictionary"),
+                .product(name: "Empty", package: "empty"),
+                .product(name: "Hash Trie", package: "hash-trie"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Set Persistent", package: "set"),
+                .product(name: "Tagged", package: "tagged"),
             ]
         ),
         .testTarget(
@@ -137,6 +152,13 @@ let package = Package(
                 .product(name: "Index", package: "index"),
                 .product(name: "Ownership", package: "ownership"),
             ]
+        ),
+        .testTarget(
+            name: "HashTreeCollections Fork Tests",
+            dependencies: [
+                .target(name: "HashTreeCollections")
+            ],
+            path: "Fork Tests/HashTreeCollections"
         ),
         .testTarget(
             name: "HeapTests",
@@ -280,7 +302,6 @@ let apple = [
     "ContainersTests",
     "DequeModule",
     "DequeTests",
-    "HashTreeCollections",
     "HashTreeCollectionsTests",
     "HeapTests",
     "OrderedCollections",
