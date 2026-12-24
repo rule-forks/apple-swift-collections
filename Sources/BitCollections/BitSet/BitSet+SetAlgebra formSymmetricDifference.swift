@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,92 +9,42 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+
+// Changed by rule-forks from the original. The changes are in the history of this repository.
+
+import Bitset
 
 #if !COLLECTIONS_SINGLE_MODULE
-import InternalCollectionsUtilities
+    import InternalCollectionsUtilities
 #endif
 
 extension BitSet {
-  /// Replace this set with the elements contained in this set or the given
-  /// set, but not both.
-  ///
-  ///     var set: BitSet = [1, 2, 3, 4]
-  ///     let other: BitSet = [0, 2, 4, 6]
-  ///     set.formSymmetricDifference(other)
-  ///     // set is now [0, 1, 3, 6]
-  ///
-  /// - Parameter other: Another set.
-  ///
-  /// - Complexity: O(*max*), where *max* is the largest item in either set.
-  public mutating func formSymmetricDifference(_ other: BitSet) {
-    _ensureCapacity(limit: other._capacity)
-    unsafe _updateThenShrink { target, shrink in
-      unsafe other._read { source in
-        unsafe target.combineSharedPrefix(
-          with: source, using: { $0.formSymmetricDifference($1) })
-      }
+    public mutating func formSymmetricDifference(_ other: BitSet) {
+        _base.formSymmetricDifference(other._base)
+        _base.compact()
     }
-  }
 
-  /// Replace this set with the elements contained in this set or the given
-  /// set, but not both.
-  ///
-  ///     var set: BitSet = [1, 2, 3, 4]
-  ///     let other: BitSet.Counted = [0, 2, 4, 6]
-  ///     set.formSymmetricDifference(other)
-  ///     // set is now [0, 1, 3, 6]
-  ///
-  /// - Parameter other: Another set.
-  ///
-  /// - Complexity: O(*max*), where *max* is the largest item in either set.
-  public mutating func formSymmetricDifference(_ other: BitSet.Counted) {
-    formSymmetricDifference(other._bits)
-  }
+    public mutating func formSymmetricDifference(_ other: BitSet.Counted) {
+        formSymmetricDifference(other._bits)
+    }
 
-  /// Replace this set with the elements contained in this set or the given
-  /// range of integers, but not both.
-  ///
-  ///     var set: BitSet = [1, 2, 3, 4]
-  ///     set.formSymmetricDifference(3 ..< 7)
-  ///     // set is now [1, 2, 5, 6]
-  ///
-  /// - Parameter other: A range of nonnegative integers.
-  ///
-  /// - Complexity: O(*max*), where *max* is the largest item in either input.
-  public mutating func formSymmetricDifference(_ other: Range<Int>) {
-    guard let other = other._toUInt() else {
-      preconditionFailure("Invalid range")
+    public mutating func formSymmetricDifference(_ other: Range<Int>) {
+        guard let other = other._toUInt() else {
+            preconditionFailure("Invalid range")
+        }
+        _base.formSymmetricDifference(Self._ordinals(other))
+        _base.compact()
     }
-    guard !other.isEmpty else { return }
-    _ensureCapacity(limit: other.upperBound)
-    unsafe _updateThenShrink { handle, shrink in
-      unsafe handle.formSymmetricDifference(other)
-    }
-  }
 
-  /// Replace this set with the elements contained in this set or the given
-  /// sequence, but not both.
-  ///
-  ///     var set: BitSet = [1, 2, 3, 4]
-  ///     let other = [6, 4, 2, 0, 2, 0]
-  ///     set.formSymmetricDifference(other)
-  ///     // set is now [0, 1, 3, 6]
-  ///
-  /// - Parameter other: A sequence of nonnegative integers.
-  ///
-  /// - Complexity: O(*max*) + *k*, where *max* is the largest item in either
-  ///    input, and *k* is the complexity of iterating over all elements in
-  ///    `other`.
-  @inlinable
-  public mutating func formSymmetricDifference(
-    _ other: __owned some Sequence<Int>
-  ) {
-    if let other = _specialize(other, for: Range<Int>.self) {
-      formSymmetricDifference(other)
-      return
+    @inlinable
+    public mutating func formSymmetricDifference(
+        _ other: __owned some Swift.Sequence<Int>
+    ) {
+        if let other = _specialize(other, for: Range<Int>.self) {
+            formSymmetricDifference(other)
+            return
+        }
+        formSymmetricDifference(BitSet(other))
     }
-    // Note: BitSet & BitSet.Counted are handled in the BitSet initializer below
-    formSymmetricDifference(BitSet(other))
-  }
 }

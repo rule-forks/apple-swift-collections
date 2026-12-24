@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,60 +9,35 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+
+// Changed by rule-forks from the original. The changes are in the history of this repository.
 
 #if !$Embedded
-extension BitArray: LosslessStringConvertible {
-  /// Initializes a new bit array from a string representation.
-  ///
-  /// The string given is interpreted as if it was the binary representation
-  /// of an integer value, consisting of the digits `0` and `1`, with the
-  /// highest digits appearing first.
-  ///
-  ///     BitArray("") // []
-  ///     BitArray("001") // [true, false, false]
-  ///     BitArray("1110") // [false, true, true, true]
-  ///     BitArray("42") // nil
-  ///     BitArray("Foo") // nil
-  ///
-  /// To accept the display format used by `description`, the digits in the
-  /// input string are also allowed to be surrounded by a single pair of ASCII
-  /// angle brackets:
-  ///
-  ///     let bits: BitArray = [false, false, true, true]
-  ///     let string = bits.description // "<1100>"
-  ///     let sameBits = BitArray(string)! // [false, false, true, true]
-  ///
-  public init?(_ description: String) {
-    var digits = description[...]
-    if digits.utf8.first == ._asciiLT, digits.utf8.last == ._asciiGT {
-      digits = digits.dropFirst().dropLast()
-    }
-    let bits: BitArray? = unsafe digits.utf8.withContiguousStorageIfAvailable { buffer in
-      unsafe Self(_utf8Digits: buffer)
-    } ?? Self(_utf8Digits: description.utf8)
-    guard let bits = bits else {
-      return nil
-    }
-    self = bits
-  }
-
-  internal init?(_utf8Digits utf8: some Collection<UInt8>) {
-    let c = utf8.count
-    self.init(repeating: false, count: c)
-    var i = c &- 1
-    let success = unsafe _update { handle in
-      for byte in utf8 {
-        if byte == ._ascii1 {
-          unsafe handle.set(at: i)
-        } else {
-          guard byte == ._ascii0 else { return false }
+    extension BitArray: LosslessStringConvertible {
+        public init?(_ description: String) {
+            var digits = description[...]
+            if digits.utf8.first == ._asciiLT, digits.utf8.last == ._asciiGT {
+                digits = digits.dropFirst().dropLast()
+            }
+            guard let bits = Self(_utf8Digits: digits.utf8) else {
+                return nil
+            }
+            self = bits
         }
-        i &-= 1
-      }
-      return true
+
+        internal init?(_utf8Digits utf8: some Swift.Collection<UInt8>) {
+            let c = utf8.count
+            self.init(repeating: false, count: c)
+            var i = c &- 1
+            for byte in utf8 {
+                if byte == ._ascii1 {
+                    self[i] = true
+                } else {
+                    guard byte == ._ascii0 else { return nil }
+                }
+                i &-= 1
+            }
+        }
     }
-    guard success else { return nil }
-  }
-}
 #endif

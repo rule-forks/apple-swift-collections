@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,14 +9,14 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 
-#if !COLLECTIONS_SINGLE_MODULE
-import InternalCollectionsUtilities
-#endif
+// Changed by rule-forks from the original. The changes are in the history of this repository.
+
+import Bit_Vector
 
 extension BitArray {
-  package var _capacity: Int {
-    _storage.capacity * _Word.capacity
-  }
+    package var _capacity: Int {
+        Int(bitPattern: _base.capacity)
+    }
 }

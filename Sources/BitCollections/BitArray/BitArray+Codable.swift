@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,73 +9,57 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 
-#if !COLLECTIONS_SINGLE_MODULE
-import InternalCollectionsUtilities
-#endif
+// Changed by rule-forks from the original. The changes are in the history of this repository.
+
+import Bit_Vector
 
 #if !$Embedded
-extension BitArray: Codable {
-  /// Encodes this bit array into the given encoder.
-  ///
-  /// Bit arrays are encoded as an unkeyed container of `UInt64` values,
-  /// representing the total number of bits in the array, followed by
-  /// UInt64-sized pieces of the underlying bitmap.
-  ///
-  /// - Parameter encoder: The encoder to write data to.
-  public func encode(to encoder: Encoder) throws {
-    var container = encoder.unkeyedContainer()
-    try container.encode(UInt64(truncatingIfNeeded: _count))
-    try _storage._encodeAsUInt64(to: &container)
-  }
+    extension BitArray: Codable {
+        public func encode(to encoder: any Encoder) throws {
+            var container = encoder.unkeyedContainer()
+            try container.encode(UInt64(truncatingIfNeeded: count))
+            try Array(_base.words)._encodeAsUInt64(to: &container)
+        }
 
-  /// Creates a new bit array by decoding from the given decoder.
-  ///
-  /// Bit arrays are encoded as an unkeyed container of `UInt64` values,
-  /// representing the total number of bits in the array, followed by
-  /// UInt64-sized pieces of the underlying bitmap.
-  ///
-  /// - Parameter decoder: The decoder to read data from.
-  public init(from decoder: Decoder) throws {
-    var container = try decoder.unkeyedContainer()
-    guard let count = UInt(exactly: try container.decode(UInt64.self)) else {
-      let context = DecodingError.Context(
-        codingPath: container.codingPath,
-        debugDescription: "Bit Array too long")
-      throw DecodingError.dataCorrupted(context)
+        public init(from decoder: any Decoder) throws {
+            var container = try decoder.unkeyedContainer()
+            func corrupted(_ description: String) -> DecodingError {
+                DecodingError.dataCorrupted(
+                    DecodingError.Context(
+                        codingPath: container.codingPath,
+                        debugDescription: description
+                    )
+                )
+            }
+            guard let count = Int(exactly: try container.decode(UInt64.self)) else {
+                throw corrupted("Bit Array too long")
+            }
+            var words = try [UInt](
+                _fromUInt64: &container,
+                reservingCount: container.count.map { Swift.max(1, $0) - 1 }
+            )
+            #if _pointerBitWidth(_32)
+                if count <= (words.count - 1) * UInt.bitWidth {
+                    guard words.removeLast() == 0 else {
+                        throw corrupted("Unexpected bits after end")
+                    }
+                }
+            #endif
+            guard
+                count <= words.count * UInt.bitWidth,
+                count > (words.count - 1) * UInt.bitWidth
+            else {
+                throw corrupted("Decoded words don't match expected count")
+            }
+            let bit = count % UInt.bitWidth
+            if bit > 0, let last = words.last, last >> bit != 0 {
+                throw corrupted("Unexpected bits after end")
+            }
+            self.init(
+                _base: Bit.Vector.Dynamic(words: words, count: Self._length(count))
+            )
+        }
     }
-    var words = try [_Word](
-      _fromUInt64: &container,
-      reservingCount: container.count.map { Swift.max(1, $0) - 1 })
-    if _Word.capacity < UInt64.bitWidth,
-        count <= (words.count - 1) * _Word.capacity
-    {
-      let last = words.removeLast()
-      guard last.isEmpty else {
-        let context = DecodingError.Context(
-          codingPath: container.codingPath,
-          debugDescription: "Unexpected bits after end")
-        throw DecodingError.dataCorrupted(context)
-      }
-    }
-    guard
-      count <= words.count * _Word.capacity,
-      count > (words.count - 1) * _Word.capacity
-    else {
-      let context = DecodingError.Context(
-        codingPath: container.codingPath,
-        debugDescription: "Decoded words don't match expected count")
-      throw DecodingError.dataCorrupted(context)
-    }
-    let bit = _BitPosition(count).bit
-    if bit > 0, !words.last!.subtracting(_Word(upTo: bit)).isEmpty {
-      let context = DecodingError.Context(
-        codingPath: container.codingPath,
-        debugDescription: "Unexpected bits after end")
-      throw DecodingError.dataCorrupted(context)
-    }
-    self.init(_storage: words, count: count)
-  }
-}
 #endif

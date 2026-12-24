@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,105 +9,74 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+
+// Changed by rule-forks from the original. The changes are in the history of this repository.
+
+import Bitset
 
 #if !COLLECTIONS_SINGLE_MODULE
-import InternalCollectionsUtilities
+    import InternalCollectionsUtilities
 #endif
 
-// FIXME: These are non-standard extensions generalizing ==.
 extension BitSet {
-  /// Returns a Boolean value indicating whether two bit sets are equal. Two
-  /// bit sets are considered equal if they contain the same elements.
-  ///
-  /// - Complexity: O(*max*), where *max* is value of the largest member of
-  ///     either set.
-  public func isEqualSet(to other: BitSet) -> Bool {
-    self._storage == other._storage
-  }
-
-  /// Returns a Boolean value indicating whether a bit set is equal to a counted
-  /// bit set, i.e., whether they contain the same values.
-  ///
-  /// - Complexity: O(*max*), where *max* is value of the largest member of
-  ///     either set.
-  public func isEqualSet(to other: BitSet.Counted) -> Bool {
-    self.isEqualSet(to: other._bits)
-  }
-
-  /// Returns a Boolean value indicating whether a bit set is equal to a range
-  /// of integers, i.e., whether they contain the same values.
-  ///
-  /// - Complexity: O(min(*max*, `other.upperBound`), where *max* is the largest
-  ///    member of `self`.
-  public func isEqualSet(to other: Range<Int>) -> Bool {
-    if other.isEmpty { return isEmpty }
-    guard let other = other._toUInt() else { return false }
-    return unsafe _read { unsafe $0.isEqualSet(to: other) }
-  }
-
-  /// Returns a Boolean value indicating whether this bit set contains the same
-  /// elements as the given `other` sequence.
-  ///
-  /// Duplicate items in `other` do not prevent it from comparing equal to
-  /// `self`.
-  ///
-  ///     let bits: BitSet = [0, 1, 5, 6]
-  ///     let other = [5, 5, 0, 1, 1, 6, 5, 0, 1, 6, 6, 5]
-  ///
-  ///     bits.isEqualSet(to: other) // true
-  ///
-  /// - Complexity: O(*n*), where *n* is the number of items in `other`.
-  public func isEqualSet(to other: some Sequence<Int>) -> Bool {
-    if let other = _specialize(other, for: BitSet.self) {
-      return isEqualSet(to: other)
-    }
-    if let other = _specialize(other, for: BitSet.Counted.self) {
-      return isEqualSet(to: other)
-    }
-    if let other = _specialize(other, for: Range<Int>.self) {
-      return isEqualSet(to: other)
+    public func isEqualSet(to other: BitSet) -> Bool {
+        self._base == other._base
     }
 
-    if self.isEmpty {
-      return other.allSatisfy { _ in false }
+    public func isEqualSet(to other: BitSet.Counted) -> Bool {
+        self.isEqualSet(to: other._bits)
     }
 
-#if !$Embedded
-    if other is _UniqueCollection {
-      // We don't need to create a temporary set.
-      guard other.underestimatedCount <= self.count else { return false }
-      var seen = 0
-      for item in other {
-        guard let item = UInt(exactly: item) else { return false }
-        guard self._contains(item) else { return false}
-        seen &+= 1
-      }
-      precondition(
-        seen <= self.count,
-        // Otherwise other.underestimatedCount != other.count
-        "Invalid Collection '\(type(of: other))' (bad underestimatedCount)")
-      return seen == self.count
+    public func isEqualSet(to other: Range<Int>) -> Bool {
+        if other.isEmpty { return isEmpty }
+        guard let other = other._toUInt() else { return false }
+        let count = self.count
+        return count == Int(other.upperBound - other.lowerBound)
+            && _count(in: other) == count
     }
-#endif
 
-    var seen: BitSet? = BitSet(reservingCapacity: self.max()!)
-    var it = other.makeIterator()
-    while let item = it.next() {
-      guard let item = UInt(exactly: item) else { return false }
-      guard self._contains(item) else { return false}
-      seen!._insert(item) // Ignore dupes
-      if seen!.count == self.count {
-        // We've seen them all. Stop further accounting.
-        seen = nil
-        break
-      }
+    public func isEqualSet(to other: some Swift.Sequence<Int>) -> Bool {
+        if let other = _specialize(other, for: BitSet.self) {
+            return isEqualSet(to: other)
+        }
+        if let other = _specialize(other, for: BitSet.Counted.self) {
+            return isEqualSet(to: other)
+        }
+        if let other = _specialize(other, for: Range<Int>.self) {
+            return isEqualSet(to: other)
+        }
+
+        if self.isEmpty {
+            return other.allSatisfy { _ in false }
+        }
+
+        #if !$Embedded
+            if other is any _UniqueCollection {
+                guard other.underestimatedCount <= self.count else { return false }
+                var seen = 0
+                for item in other {
+                    guard let item = UInt(exactly: item) else { return false }
+                    guard self._contains(item) else { return false }
+                    seen &+= 1
+                }
+                precondition(
+                    seen <= self.count,
+                    "Invalid Collection '\(type(of: other))' (bad underestimatedCount)"
+                )
+                return seen == self.count
+            }
+        #endif
+
+        var seen = BitSet()
+        var missing = self.count
+        var it = other.makeIterator()
+        while let item = it.next() {
+            guard let item = UInt(exactly: item), self._contains(item) else { return false }
+            if missing > 0, seen._insert(item) {
+                missing &-= 1
+            }
+        }
+        return missing == 0
     }
-    guard seen == nil else { return false }
-    while let item = it.next() {
-      guard let item = UInt(exactly: item) else { return false }
-      guard self._contains(item) else { return false}
-    }
-    return true
-  }
 }

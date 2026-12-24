@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,96 +9,49 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 
-#if !COLLECTIONS_SINGLE_MODULE
-import InternalCollectionsUtilities
-#endif
+// Changed by rule-forks from the original. The changes are in the history of this repository.
 
-/// A sorted collection of small nonnegative integers, implemented as an
-/// uncompressed bitmap of as many bits as the value of the largest member.
-///
-/// Bit sets implement `SetAlgebra` and provide efficient implementations
-/// for set operations based on standard binary logic operations.
-///
-/// See `BitArray` for an alternative form of the same underlying data
-/// structure, treating it as a mutable random-access collection of `Bool`
-/// values.
-@safe
+import Bitset
+
 public struct BitSet {
-  @usableFromInline
-  internal var _storage: [_Word]
+    internal var _base: Bitset
 
-  @usableFromInline
-  init(_rawStorage storage: [_Word]) {
-    self._storage = storage
-    _checkInvariants()
-  }
+    internal init(_base: Bitset) {
+        self._base = _base
+        self._base.compact()
+        _checkInvariants()
+    }
 }
 
 extension BitSet: Sendable {}
 
 extension BitSet {
-  @inline(__always)
-  internal func _read<R>(
-    _ body: (_UnsafeHandle) throws -> R
-  ) rethrows -> R {
-    try _storage.withUnsafeBufferPointer { words in
-      let handle = unsafe _UnsafeHandle(words: words, mutable: false)
-      return unsafe try body(handle)
+    internal static func _ordinal(_ value: UInt) -> Ordinal {
+        Ordinal(value)
     }
-  }
 
-  @usableFromInline
-  internal var _capacity: UInt {
-    UInt(_storage.count) &* _Word._capacity
-  }
-
-  internal mutating func _ensureCapacity(limit capacity: UInt) {
-    let desired = _UnsafeHandle.wordCount(forCapacity: capacity)
-    guard _storage.count < desired else { return }
-    _storage.append(
-      contentsOf: repeatElement(.empty, count: desired - _storage.count))
-  }
-
-  internal mutating func _ensureCapacity(forValue value: UInt) {
-    let desiredWord = _UnsafeHandle.Index(value).word
-    guard desiredWord >= _storage.count else { return }
-    _storage.append(
-      contentsOf:
-        repeatElement(.empty, count: desiredWord - _storage.count + 1))
-  }
-
-  internal mutating func _shrink() {
-    let suffix = unsafe _read { unsafe $0._emptySuffix() }
-    if suffix > 0 { _storage.removeLast(suffix) }
-  }
-
-  @inline(__always)
-  internal mutating func _update<R>(
-    _ body: (inout _UnsafeHandle) throws -> R
-  ) rethrows -> R {
-    defer {
-      _checkInvariants()
+    internal static func _ordinals(_ range: Range<UInt>) -> Range<Ordinal> {
+        _ordinal(range.lowerBound)..<_ordinal(range.upperBound)
     }
-    return try _storage.withUnsafeMutableBufferPointer { words in
-      var handle = unsafe _UnsafeHandle(words: words, mutable: true)
-      return unsafe try body(&handle)
-    }
-  }
 
-  @inline(__always)
-  internal mutating func _updateThenShrink<R>(
-    _ body: (_ handle: inout _UnsafeHandle, _ shrink: inout Bool) throws -> R
-  ) rethrows -> R {
-    var shrink = true
-    defer {
-      if shrink { _shrink() }
-      _checkInvariants()
+    internal var _endValue: UInt {
+        UInt(bitPattern: _base.wordCount) &* UInt(UInt.bitWidth)
     }
-    return try _storage.withUnsafeMutableBufferPointer { words in
-      var handle = unsafe _UnsafeHandle(words: words, mutable: true)
-      return unsafe try body(&handle, &shrink)
+
+    internal var _words: [UInt] {
+        (0..<_base.wordCount).map { _base.word(at: $0) }
     }
-  }
+
+    internal func _member(atOrAfter value: UInt) -> UInt? {
+        guard value < _endValue else { return nil }
+        return _base.first(from: Self._ordinal(value)).map {
+            UInt(bitPattern: Int(bitPattern: $0))
+        }
+    }
+
+    internal func _count(in range: Range<UInt>) -> Int {
+        _base.count(in: Self._ordinals(range))
+    }
 }
