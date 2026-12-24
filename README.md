@@ -11,6 +11,7 @@ Code that is written against Apple's library builds against this one when its ma
 | Module | What gives it here |
 |---|---|
 | `HeapModule` | a wrapper that holds a `Heap.DoubleEnded` of [heap](https://github.com/rule-codes/heap), copied when it is written while shared |
+| `TrailingElementsModule` | wrappers that hold a `Storage.Headed` of [storage](https://github.com/rule-codes/storage) over the memory of [memory](https://github.com/rule-codes/memory), with the elements one header stride behind the header |
 | Every other module | Apple's code |
 
 ```swift

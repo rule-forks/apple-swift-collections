@@ -33,7 +33,9 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/heap", branch: "main"),
         .package(url: "https://github.com/rule-codes/index", branch: "main"),
+        .package(url: "https://github.com/rule-codes/memory", branch: "main"),
         .package(url: "https://github.com/rule-codes/ownership", branch: "main"),
+        .package(url: "https://github.com/rule-codes/storage", branch: "main", traits: ["Memory"]),
     ],
     targets: [
         .target(
@@ -195,7 +197,9 @@ let package = Package(
         .target(
             name: "TrailingElementsModule",
             dependencies: [
-                .target(name: "InternalCollectionsUtilities")
+                .product(name: "Index", package: "index"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Storage", package: "storage"),
             ]
         ),
         .testTarget(
@@ -204,6 +208,13 @@ let package = Package(
                 .target(name: "TrailingElementsModule"),
                 .target(name: "_CollectionsTestSupport"),
             ]
+        ),
+        .testTarget(
+            name: "TrailingElementsModule Fork Tests",
+            dependencies: [
+                .target(name: "TrailingElementsModule")
+            ],
+            path: "Fork Tests/TrailingElementsModule"
         ),
         .target(
             name: "SortedCollections",
@@ -289,7 +300,6 @@ let apple = [
     "RopeModuleTests",
     "SpanPreview",
     "SpanPreviewTests",
-    "TrailingElementsModule",
     "TrailingElementsTests",
     "SortedCollections",
     "SortedCollectionsTests",
