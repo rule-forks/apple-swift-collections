@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,18 +9,16 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+
+// Changed by rule-forks from the original. The changes are in the history of this repository.
 
 extension Deque: Hashable where Element: Hashable {
-  /// Hashes the essential components of this value by feeding them into the
-  /// given hasher.
-  ///
-  /// Complexity: O(`count`)
-  @inlinable
-  public func hash(into hasher: inout Hasher) {
-    hasher.combine(count) // discriminator
-    for element in self {
-      hasher.combine(element)
+    @inlinable
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(count)
+        for element in self {
+            hasher.combine(element)
+        }
     }
-  }
 }

@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,13 +9,14 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+
+// Changed by rule-forks from the original. The changes are in the history of this repository.
 
 #if !$Embedded
-extension Deque: CustomReflectable {
-  /// The custom mirror for this instance.
-  public var customMirror: Mirror {
-    Mirror(self, unlabeledChildren: self, displayStyle: .collection)
-  }
-}
+    extension Deque: CustomReflectable {
+        public var customMirror: Mirror {
+            Mirror(self, unlabeledChildren: self, displayStyle: .collection)
+        }
+    }
 #endif

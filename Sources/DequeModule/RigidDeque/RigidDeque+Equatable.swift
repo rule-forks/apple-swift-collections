@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,57 +9,29 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 
-#if !COLLECTIONS_SINGLE_MODULE
-import InternalCollectionsUtilities
-#endif
+// Changed by rule-forks from the original. The changes are in the history of this repository.
 
-@available(SwiftStdlib 5.0, *)
+public import InternalCollectionsUtilities
+
 extension RigidDeque where Element: ~Copyable {
-  public func isTriviallyIdentical(to other: borrowing Self) -> Bool {
-    unsafe self._handle.isIdentical(to: other._handle)
-  }
+    public func isTriviallyIdentical(to other: borrowing Self) -> Bool {
+        self._handle.isIdentical(to: other._handle)
+    }
 }
 
-#if compiler(>=6.4)
-@available(SwiftStdlib 6.4, *)
 extension RigidDeque: Equatable where Element: Equatable & ~Copyable {}
 
-@available(SwiftStdlib 5.0, *)
 extension RigidDeque where Element: Equatable & ~Copyable {
-  @inlinable
-  public static func ==(
-    left: borrowing Self,
-    right: borrowing Self
-  ) -> Bool {
-    guard left.count == right.count else { return false }
-    guard !left.isTriviallyIdentical(to: right) else { return true }
+    @inlinable
+    public static func == (
+        left: borrowing Self,
+        right: borrowing Self
+    ) -> Bool {
+        guard left.count == right.count else { return false }
+        guard !left.isTriviallyIdentical(to: right) else { return true }
 
-    if #available(anyAppleOS 27, *) {
-      return left._elementsEqual(right)
+        return left._elementsEqual(right)
     }
-    for i in 0 ..< left.count {
-      guard left[i] == right[i] else { return false }
-    }
-    return true
-  }
 }
-#else
-@available(SwiftStdlib 5.0, *)
-extension RigidDeque where Element: Equatable {
-  @inlinable
-  public static func ==(
-    left: borrowing Self,
-    right: borrowing Self
-  ) -> Bool {
-    guard left.count == right.count else { return false }
-    guard !left.isTriviallyIdentical(to: right) else { return true }
-
-    for i in 0 ..< left.count {
-      guard left[i] == right[i] else { return false }
-    }
-    return true
-  }
-}
-#endif

@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,26 +9,24 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+
+// Changed by rule-forks from the original. The changes are in the history of this repository.
+
+public import Ownership
 
 extension Deque: Equatable where Element: Equatable {
-  /// Returns a Boolean value indicating whether two values are equal. Two
-  /// deques are considered equal if they contain the same elements in the same
-  /// order.
-  ///
-  /// - Complexity: O(`min(left.count, right.count)`)
-  @inlinable
-  public static func ==(left: Self, right: Self) -> Bool {
-    let lhsCount = left.count
-    if lhsCount != right.count {
-      return false
-    }
+    @inlinable
+    public static func == (left: Self, right: Self) -> Bool {
+        let lhsCount = left.count
+        if lhsCount != right.count {
+            return false
+        }
 
-    // Test referential equality.
-    if lhsCount == 0 || left._storage.isIdentical(to: right._storage) {
-      return true
-    }
+        if lhsCount == 0 || left._storage.identity == right._storage.identity {
+            return true
+        }
 
-    return left.elementsEqual(right)
-  }
+        return left.elementsEqual(right)
+    }
 }
