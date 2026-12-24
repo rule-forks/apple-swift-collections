@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,20 +9,18 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 
-@available(SwiftStdlib 5.0, *)
-extension UniqueDeque /*: CustomStringConvertible */ where Element: ~Copyable {
-  public var description: String {
-    /// FIXME: Print the item descriptions when available.
-    "<\(count) items>"
-  }
+// Changed by rule-forks from the original. The changes are in the history of this repository.
+
+extension UniqueDeque where Element: ~Copyable {
+    public var description: String {
+        "<\(count) items>"
+    }
 }
 
-@available(SwiftStdlib 5.0, *)
-extension UniqueDeque /*: CustomDebugStringConvertible */ where Element: ~Copyable {
-  public var debugDescription: String {
-    /// FIXME: Print the item descriptions when available.
-    "<\(count) items>"
-  }
+extension UniqueDeque where Element: ~Copyable {
+    public var debugDescription: String {
+        "<\(count) items>"
+    }
 }
