@@ -4,7 +4,7 @@ Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.
 
 A fork of `apple/swift-collections`. Not affiliated with `apple`.
 
-The API of Apple's [swift-collections](https://github.com/apple/swift-collections) 1.7.8, over rule.codes' packages. The work goes module by module: a module that is not yet over a rule.codes package holds Apple's code, unchanged.
+The API of Apple's [swift-collections](https://github.com/apple/swift-collections) 1.7.8, over rule.codes' packages. A part that rule.codes' packages do not give holds Apple's code, and the table says why.
 
 Code that is written against Apple's library builds against this one when its manifest changes the lines below. The modules keep their names.
 
@@ -18,7 +18,13 @@ Code that is written against Apple's library builds against this one when its ma
 | `HashTreeCollections` | `TreeSet` and `TreeDictionary` hold the persistent set of [set](https://github.com/rule-codes/set) and the persistent dictionary of [dictionary](https://github.com/rule-codes/dictionary), which stand on [hash-trie](https://github.com/rule-codes/hash-trie); an index is the rank of its element |
 | `OrderedCollections` | `OrderedSet` over the ordered set of [set](https://github.com/rule-codes/set), copied when it is written while shared; `OrderedDictionary` holds an `OrderedSet` of its keys beside an array of its values, as Apple's does |
 | `TrailingElementsModule` | wrappers that hold a `Storage.Headed` of [storage](https://github.com/rule-codes/storage) over the memory of [memory](https://github.com/rule-codes/memory), with the elements one header stride behind the header |
-| Every other module | Apple's code |
+| `ContainersPreview`: `UniqueBox` | a `UniqueBox` holds a `Unique` cell of [ownership](https://github.com/rule-codes/ownership) |
+| `ContainersPreview`: the `Container`, `Producer` and `Drain` protocols and what conforms to them, behind the trait `UnstableContainersPreview` | Apple's code. They are Apple's own model of containers, which may change in any version; no rule.codes package is built on it |
+| `SpanPreview`: `InputSpan`, behind the trait `UnstableContainersPreview` | Apple's code. It is a view built on compiler built-ins that stands in for one the standard library does not have yet, and no rule.codes package holds one |
+| `_RopeModule`: `Rope`, `BigString` | Apple's code. Apple's underscore marks it as no public API, and rule.codes has no rope and nothing that needs one |
+| `SortedCollections`: `SortedSet`, `SortedDictionary`, behind the trait `UnstableSortedCollections` | Apple's code. Apple's B-tree, which may change in any version; rule.codes has no sorted collection and nothing that needs one |
+| `InternalCollectionsUtilities` | Apple's code, without what no module uses any more |
+| `Collections` | Apple's code: it re-exports the modules above |
 
 ```swift
 // Apple's package

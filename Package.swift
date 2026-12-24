@@ -117,6 +117,7 @@ let package = Package(
                 .target(name: "BasicContainers"),
                 .target(name: "DequeModule"),
                 .target(name: "SpanPreview"),
+                .product(name: "Ownership", package: "ownership"),
             ]
         ),
         .testTarget(

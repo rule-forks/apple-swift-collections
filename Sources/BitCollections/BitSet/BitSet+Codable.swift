@@ -36,28 +36,27 @@ import Bitset
         internal func _encodeAsUInt64(
             to container: inout any UnkeyedEncodingContainer
         ) throws {
-            if UInt.bitWidth == 64 {
+            #if _pointerBitWidth(_64)
                 for word in self {
                     try container.encode(UInt64(truncatingIfNeeded: word))
                 }
-                return
-            }
-            assert(UInt.bitWidth == 32, "Unsupported platform")
-            var first = true
-            var w: UInt64 = 0
-            for word in self {
-                if first {
-                    w = UInt64(truncatingIfNeeded: word)
-                    first = false
-                } else {
-                    w |= UInt64(truncatingIfNeeded: word) &<< 32
-                    try container.encode(w)
-                    first = true
+            #else
+                var first = true
+                var w: UInt64 = 0
+                for word in self {
+                    if first {
+                        w = UInt64(truncatingIfNeeded: word)
+                        first = false
+                    } else {
+                        w |= UInt64(truncatingIfNeeded: word) &<< 32
+                        try container.encode(w)
+                        first = true
+                    }
                 }
-            }
-            if !first {
-                try container.encode(w)
-            }
+                if !first {
+                    try container.encode(w)
+                }
+            #endif
         }
 
         internal init(
@@ -65,7 +64,7 @@ import Bitset
             reservingCount count: Int? = nil
         ) throws {
             self = []
-            if UInt.bitWidth == 64 {
+            #if _pointerBitWidth(_64)
                 if let c = count {
                     self.reserveCapacity(c)
                 }
@@ -73,17 +72,16 @@ import Bitset
                     let v = try container.decode(UInt64.self)
                     self.append(UInt(truncatingIfNeeded: v))
                 }
-                return
-            }
-            assert(UInt.bitWidth == 32, "Unsupported platform")
-            if let c = count {
-                self.reserveCapacity(2 * c)
-            }
-            while !container.isAtEnd {
-                let v = try container.decode(UInt64.self)
-                self.append(UInt(truncatingIfNeeded: v))
-                self.append(UInt(truncatingIfNeeded: v &>> 32))
-            }
+            #else
+                if let c = count {
+                    self.reserveCapacity(2 * c)
+                }
+                while !container.isAtEnd {
+                    let v = try container.decode(UInt64.self)
+                    self.append(UInt(truncatingIfNeeded: v))
+                    self.append(UInt(truncatingIfNeeded: v &>> 32))
+                }
+            #endif
         }
     }
 #endif
