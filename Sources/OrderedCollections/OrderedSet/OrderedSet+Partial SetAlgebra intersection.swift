@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,104 +9,44 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+
+// Changed by rule-forks from the original. The changes are in the history of this repository.
 
 #if !COLLECTIONS_SINGLE_MODULE
-import InternalCollectionsUtilities
+    public import InternalCollectionsUtilities
 #endif
 
-// `OrderedSet` does not directly conform to `SetAlgebra` because its definition
-// of equality conflicts with `SetAlgebra` requirements. However, it still
-// implements most `SetAlgebra` requirements (except `insert`, which is replaced
-// by `append`).
-//
-// `OrderedSet` also provides an `unordered` view that explicitly conforms to
-// `SetAlgebra`. That view implements `Equatable` by ignoring element order,
-// so it can satisfy `SetAlgebra` requirements.
-
 extension OrderedSet {
-  /// Returns a new set with the elements that are common to both this set and
-  /// the provided other one, in the order they appear in `self`.
-  ///
-  ///     let set: OrderedSet = [1, 2, 3, 4]
-  ///     let other: OrderedSet = [6, 4, 2, 0]
-  ///     set.intersection(other) // [2, 4]
-  ///
-  /// The result will only contain instances that were originally in `self`.
-  /// (This matters if equal members can be distinguished by comparing their
-  /// identities, or by some other means.)
-  ///
-  /// - Parameter other: Another set.
-  ///
-  /// - Returns: A new set.
-  ///
-  /// - Complexity: Expected to be O(`self.count`) on average, if `Element`
-  ///    implements high-quality hashing.
-  @inlinable
-  public __consuming func intersection(_ other: Self) -> Self {
-    var result = Self()
-    for item in self {
-      if other.contains(item) {
-        unsafe result._appendNew(item)
-      }
-    }
-    result._checkInvariants()
-    return result
-  }
-
-  // Generalizations
-
-  /// Returns a new set with the elements that are common to both this set and
-  /// the provided other one, in the order they appear in `self`.
-  ///
-  ///     let set: OrderedSet = [1, 2, 3, 4]
-  ///     let other: OrderedSet = [6, 4, 2, 0]
-  ///     set.intersection(other) // [2, 4]
-  ///
-  /// The result will only contain instances that were originally in `self`.
-  /// (This matters if equal members can be distinguished by comparing their
-  /// identities, or by some other means.)
-  ///
-  /// - Parameter other: Another set.
-  ///
-  /// - Returns: A new set.
-  ///
-  /// - Complexity: Expected to be O(`self.count`) on average, if `Element`
-  ///    implements high-quality hashing.
-  @inlinable
-  @inline(__always)
-  public __consuming func intersection(_ other: UnorderedView) -> Self {
-    intersection(other._base)
-  }
-
-  /// Returns a new set with the elements that are common to both this set and
-  /// the provided sequence, in the order they appear in `self`.
-  ///
-  ///     let set: OrderedSet = [1, 2, 3, 4]
-  ///     set.intersection([6, 4, 2, 0] as Array) // [2, 4]
-  ///
-  /// The result will only contain instances that were originally in `self`.
-  /// (This matters if equal members can be distinguished by comparing their
-  /// identities, or by some other means.)
-  ///
-  /// - Parameter other: A finite sequence of elements.
-  ///
-  /// - Returns: A new set.
-  ///
-  /// - Complexity: Expected to be O(*n*) on average where *n* is the number of
-  ///    elements in `other`, if `Element` implements high-quality hashing.
-  @inlinable
-  public __consuming func intersection(
-    _ other: some Sequence<Element>
-  ) -> Self {
-    unsafe _UnsafeBitSet.withTemporaryBitSet(capacity: self.count) { bitset in
-      for item in other {
-        if let index = self._find_inlined(item).index {
-          unsafe bitset.insert(index)
+    @inlinable
+    public __consuming func intersection(_ other: Self) -> Self {
+        var result = Self()
+        for item in self {
+            if other.contains(item) {
+                result._appendNew(item)
+            }
         }
-      }
-      return unsafe self._extractSubset(using: bitset)
+        result._checkInvariants()
+        return result
     }
-  }
-}
 
+    @inlinable
+    @inline(__always)
+    public __consuming func intersection(_ other: UnorderedView) -> Self {
+        intersection(other._base)
+    }
+
+    @inlinable
+    public __consuming func intersection(
+        _ other: some Swift.Sequence<Element>
+    ) -> Self {
+        unsafe _UnsafeBitSet.withTemporaryBitSet(capacity: self.count) { bitset in
+            for item in other {
+                if let index = self._find(item).index {
+                    unsafe bitset.insert(index)
+                }
+            }
+            return unsafe self._extractSubset(using: bitset)
+        }
+    }
+}

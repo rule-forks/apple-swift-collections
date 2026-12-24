@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,11 +9,13 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+
+// Changed by rule-forks from the original. The changes are in the history of this repository.
 
 #if !COLLECTIONS_SINGLE_MODULE
-import InternalCollectionsUtilities
+    public import InternalCollectionsUtilities
 
-@usableFromInline
-internal typealias _UnsafeBitSet = InternalCollectionsUtilities._UnsafeBitSet
+    @usableFromInline
+    internal typealias _UnsafeBitSet = InternalCollectionsUtilities._UnsafeBitSet
 #endif

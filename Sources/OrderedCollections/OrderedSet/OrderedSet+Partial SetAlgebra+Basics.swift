@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,7 +9,9 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+
+// Changed by rule-forks from the original. The changes are in the history of this repository.
 
 // `OrderedSet` does not directly conform to `SetAlgebra` because its definition
 // of equality conflicts with `SetAlgebra` requirements. However, it still
@@ -21,58 +23,28 @@
 // so it can satisfy `SetAlgebra` requirements.
 
 extension OrderedSet {
-  /// Creates an empty set.
-  ///
-  /// This initializer is equivalent to initializing with an empty array
-  /// literal.
-  ///
-  /// - Complexity: O(1)
-  @inlinable
-  public init() {
-    __storage = nil
-    _elements = []
-  }
+    @inlinable
+    public init() {
+        _scale = 0
+        _reservedScale = 0
+        _bias = 0
+        _elements = _Members()
+    }
 }
 
 extension OrderedSet {
-  /// Returns a Boolean value that indicates whether the given element exists
-  /// in the set.
-  ///
-  /// - Parameter element: An element to look for in the set.
-  ///
-  /// - Returns: `true` if `member` exists in the set; otherwise, `false`.
-  ///
-  /// - Complexity: This operation is expected to perform O(1) comparisons on
-  ///    average, provided that `Element` implements high-quality hashing.
-  @inlinable
-  public func contains(_ element: Element) -> Bool {
-    _find_inlined(element).index != nil
-  }
+    @inlinable
+    public func contains(_ element: Element) -> Bool {
+        _find(element).index != nil
+    }
 }
 
 extension OrderedSet {
-  /// Removes the given element from the set.
-  ///
-  /// - Parameter member: The element of the set to remove.
-  ///
-  /// - Returns: The element equal to `member` if `member` is contained in the
-  ///    set; otherwise, `nil`. In some cases, the returned element may be
-  ///    distinguishable from `member` by identity comparison or some other
-  ///    means.
-  ///
-  /// - Complexity: O(`count`). Removing an element from the middle of the
-  ///    underlying ordered set needs to rearrange the remaining elements to
-  ///    close the resulting gap.
-  ///
-  ///    Removing the last element only takes (amortized) O(1)
-  ///    hashing/comparisons operations, if `Element` implements high quality
-  ///    hashing.
-  @inlinable
-  @discardableResult
-  public mutating func remove(_ member: Element) -> Element? {
-    let (idx, bucket) = _find(member)
-    guard let index = idx else { return nil }
-    return unsafe _removeExistingMember(at: index, in: bucket)
-  }
+    @inlinable
+    @discardableResult
+    public mutating func remove(_ member: Element) -> Element? {
+        let (idx, bucket) = _find(member)
+        guard let index = idx else { return nil }
+        return _removeExistingMember(at: index, in: bucket)
+    }
 }
-
