@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,136 +9,110 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 
-#if !COLLECTIONS_SINGLE_MODULE
-import InternalCollectionsUtilities
-#endif
+// Changed by rule-forks from the original. The changes are in the history of this repository.
 
-/// Represents memory containing a header value followed by some extra padding
-/// following it. Values of this type own the underlying memory, and are
-/// non-copyable to ensure that ownership of that memory is unique. Memory
-/// allocated for the storage will be deinitialized and freed when the
-/// padded-storage instance is deinitialized.
-///
-/// The extra padding referenced by this value is allocated, but is otherwise
-/// inaccessible except through unsafe pointer manipulation. This is intended
-/// to be used in cases where a common header can have some extra storage
-/// following it, but that storage is not describable using the type
-/// system or is otherwise opaque to the user.
-///
-/// If the storage following the header is contiguous memory of some specific
-/// type, whose count is computable from the header, use
-/// `IntrusiveManagedPointer` instead.
+public import Memory
+public import Storage
+
 @frozen
 @safe
 public struct TrailingPadding<Header: ~Copyable>: ~Copyable {
-  /// Pointer to the header, followed by the padding.
-  @usableFromInline
-  @unsafe
-  let _pointer: UnsafeMutablePointer<Header>
+    @usableFromInline
+    internal var _base: Storage<Memory.Heap>.Headed<Header, UInt8>
 
-  /// Create a new instance with the given header and total size. The total
-  /// size includes the storage for the header itself, so it must be at least
-  /// as large as the header.
-  @_alwaysEmitIntoClient
-  public init(header: consuming Header, totalSize size: Int) {
-    precondition(size >= MemoryLayout<Header>.size,
-                 "must allocate enough storage for the underlying stored type")
-    unsafe _pointer = UnsafeMutableRawPointer
-      .allocate(byteCount: size, alignment: MemoryLayout<Header>.alignment)
-      .assumingMemoryBound(to: Header.self)
-    unsafe _pointer.initialize(to: header)
-  }
-
-  /// Take ownership over a pointer to memory containing the header followed
-  /// by the trailing elements.
-  ///
-  /// Once this padded storage is no longer used, this memory will be
-  /// deinitialized and freed.
-  @_alwaysEmitIntoClient
-  public init(consuming pointer: UnsafeMutablePointer<Header>) {
-    unsafe self._pointer = pointer
-  }
-
-  /// Deinitializes the header, then deallocates the underlying memory.
-  @_alwaysEmitIntoClient
-  deinit {
-    unsafe _pointer.deinitialize(count: 1)
-    unsafe _pointer.deallocate()
-  }
-
-  /// Access the header portion of the value.
-  @_alwaysEmitIntoClient
-  public var header: Header {
-    unsafeAddress {
-      unsafe UnsafePointer(_pointer)
+    @inlinable
+    @unsafe
+    public init(consuming pointer: UnsafeMutablePointer<Header>) {
+        unsafe _base = Storage<Memory.Heap>.Headed(
+            adopting: Memory.Heap(
+                adopting: UnsafeMutableRawPointer(pointer),
+                capacity: Memory.Address.Count(UInt(MemoryLayout<Header>.size))
+            ),
+            count: .zero
+        )
     }
-
-    unsafeMutableAddress {
-      unsafe _pointer
-    }
-  }
-
-  /// Executes the given closure with the pointer to the header itself.
-  @_alwaysEmitIntoClient
-  @unsafe
-  public func withUnsafeMutablePointerToHeader<R: ~Copyable, E>(
-    _ body: (UnsafeMutablePointer<Header>) throws(E) -> R
-  ) throws(E) -> R {
-    return unsafe try body(_pointer)
-  }
-
-  /// Take ownership over the stored memory, returning its pointer. The
-  /// underlying storage will not be freed by the `TrailingPadding` instance,
-  /// as it is the responsibility of the caller.
-  @_alwaysEmitIntoClient
-  @unsafe
-  public consuming func leakStorage() -> UnsafeMutablePointer<Header> {
-    let pointer = unsafe self._pointer
-    discard self
-    return unsafe pointer
-  }
 }
 
+extension TrailingPadding where Header: ~Copyable {
+    @inlinable
+    public init(header: consuming Header, totalSize size: Int) {
+        precondition(
+            size >= MemoryLayout<Header>.size,
+            "must allocate enough storage for the underlying stored type"
+        )
+        let pointer =
+            unsafe UnsafeMutableRawPointer
+            .allocate(byteCount: size, alignment: MemoryLayout<Header>.alignment)
+            .assumingMemoryBound(to: Header.self)
+        unsafe pointer.initialize(to: header)
+        unsafe self.init(consuming: pointer)
+    }
+
+    @inlinable
+    public var header: Header {
+        _read {
+            yield _base.header
+        }
+
+        _modify {
+            yield &_base.header
+        }
+    }
+
+    @inlinable
+    @unsafe
+    public func withUnsafeMutablePointerToHeader<R: ~Copyable, E>(
+        _ body: (UnsafeMutablePointer<Header>) throws(E) -> R
+    ) throws(E) -> R {
+        return unsafe try body(
+            UnsafeMutableRawPointer(_base.base).assumingMemoryBound(to: Header.self)
+        )
+    }
+
+    @inlinable
+    @unsafe
+    public consuming func leakStorage() -> UnsafeMutablePointer<Header> {
+        let memory = unsafe _base.take()
+        return unsafe memory.take().base.assumingMemoryBound(to: Header.self)
+    }
+}
+
+// SAFETY: the value is the one owner of its memory, so the header moves with it.
 extension TrailingPadding: @unchecked Sendable
-where Header: Sendable, Header: ~Copyable { }
+where Header: Sendable, Header: ~Copyable {}
 
 extension TrailingPadding where Header: Copyable {
-  /// Create a temporary for the given header with additional storage,
-  /// providing that instance to the given `body` to operate on for the
-  /// duration. The temporary is allocated on the stack (unless it is very
-  /// large), eliminating the need for heap allocation of variable-size
-  /// values.
-  @_alwaysEmitIntoClient
-  public static func withTemporaryValue<R: ~Copyable, E>(
-    header: Header,
-    totalSize size: Int,
-    body: (inout TrailingPadding<Header>) throws(E) -> R
-  ) throws(E) -> R {
-    precondition(size >= MemoryLayout<Header>.size,
-                 "must allocate enough storage for the underlying stored type")
+    @inlinable
+    public static func withTemporaryValue<R: ~Copyable, E>(
+        header: Header,
+        totalSize size: Int,
+        body: (inout TrailingPadding<Header>) throws(E) -> R
+    ) throws(E) -> R {
+        precondition(
+            size >= MemoryLayout<Header>.size,
+            "must allocate enough storage for the underlying stored type"
+        )
 
-    // Allocate temporary storage large enough for the value we need.
-    return try _withUnsafeTemporaryAllocation(
-      byteCount: size,
-      alignment: MemoryLayout<Header>.alignment
-    ) { buffer throws(E) in
-      /// Create a tail-allocated storage over that temporary storage.
-      let pointer = unsafe buffer.baseAddress!.assumingMemoryBound(to: Header.self)
-      unsafe pointer.initialize(to: header)
-      var tailAllocated: Optional = unsafe TrailingPadding(consuming: pointer)
-      defer {
-        let tailAllocated = tailAllocated.take()!
-        // Tell the tail-allocated buffer not to free the storage.
-        let finalPointer = unsafe tailAllocated.leakStorage()
-        precondition(unsafe finalPointer == pointer)
-
-        // Deinitialize the header. The temporary storage itself is freed
-        // when we return.
-        unsafe finalPointer.deinitialize(count: 1)
-      }
-      return try body(&tailAllocated!)
+        return try withUnsafeTemporaryAllocation(
+            byteCount: size,
+            alignment: MemoryLayout<Header>.alignment
+        ) { buffer throws(E) in
+            guard let address = buffer.baseAddress else {
+                preconditionFailure("a temporary allocation has an address")
+            }
+            let pointer = unsafe address.assumingMemoryBound(to: Header.self)
+            unsafe pointer.initialize(to: header)
+            var padding = unsafe TrailingPadding(consuming: pointer)
+            do throws(E) {
+                let result = try body(&padding)
+                unsafe padding.leakStorage().deinitialize(count: 1)
+                return result
+            } catch {
+                unsafe padding.leakStorage().deinitialize(count: 1)
+                throw error
+            }
+        }
     }
-  }
 }
