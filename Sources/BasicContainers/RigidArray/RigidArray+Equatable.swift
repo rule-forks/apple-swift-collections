@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,44 +9,27 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 
-#if !COLLECTIONS_SINGLE_MODULE
+// Changed by rule-forks from the original. The changes are in the history of this repository.
+
 import InternalCollectionsUtilities
-#endif
 
-@available(SwiftStdlib 5.0, *)
 extension RigidArray where Element: ~Copyable {
-  public func isTriviallyIdentical(to other: borrowing Self) -> Bool {
-    unsafe self._storage._isIdentical(to: other._storage)
-    && self._count == other._count
-  }
+    public func isTriviallyIdentical(to other: borrowing Self) -> Bool {
+        self.span.isIdentical(to: other.span) && self.capacity == other.capacity
+    }
 }
 
-#if compiler(>=6.4)
-@available(SwiftStdlib 6.4, *)
 extension RigidArray: Equatable where Element: Equatable & ~Copyable {
 }
 
-@available(SwiftStdlib 5.0, *)
 extension RigidArray where Element: Equatable & ~Copyable {
-  @inlinable
-  public static func ==(
-    left: borrowing Self,
-    right: borrowing Self
-  ) -> Bool {
-    left.span._elementsEqual(to: right.span)
-  }
+    @inlinable
+    public static func == (
+        left: borrowing Self,
+        right: borrowing Self
+    ) -> Bool {
+        left.span._elementsEqual(to: right.span)
+    }
 }
-#else
-@available(SwiftStdlib 5.0, *)
-extension RigidArray /*: Equatable */ where Element: Equatable /* & ~Copyable */ {
-  @inlinable
-  public static func ==(
-    left: borrowing Self,
-    right: borrowing Self
-  ) -> Bool {
-    left.span._elementsEqual(to: right.span)
-  }
-}
-#endif

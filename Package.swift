@@ -72,6 +72,14 @@ let package = Package(
             dependencies: [
                 .target(name: "InternalCollectionsUtilities"),
                 .target(name: "SpanPreview"),
+                .product(name: "Buffer", package: "buffer"),
+                .product(name: "Buffer Linear", package: "buffer"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Tagged", package: "tagged"),
             ]
         ),
         .testTarget(

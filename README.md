@@ -10,6 +10,8 @@ Code that is written against Apple's library builds against this one when its ma
 
 | Module | What gives it here |
 |---|---|
+| `BasicContainers`: `RigidArray`, `UniqueArray` | `RigidArray` holds a bounded linear buffer of [buffer](https://github.com/rule-codes/buffer), and `UniqueArray` a `RigidArray` that it grows |
+| `BasicContainers`: `RigidSet`, `UniqueSet`, `RigidDictionary`, `UniqueDictionary`, behind the trait `UnstableHashedContainers` | Apple's code. [set](https://github.com/rule-codes/set) and [dictionary](https://github.com/rule-codes/dictionary) hold move-only elements too, but side by side with an index beside them; Apple's keep each element at its place in the hash table, and their API shows that table's scale, storage and probe lengths |
 | `DequeModule` | `RigidDeque` holds a bounded ring of [buffer](https://github.com/rule-codes/buffer), `UniqueDeque` a `RigidDeque` that it grows, and `Deque` a `UniqueDeque` in a box of [ownership](https://github.com/rule-codes/ownership), copied when it is written while shared |
 | `HeapModule` | a wrapper that holds a `Heap.DoubleEnded` of [heap](https://github.com/rule-codes/heap), copied when it is written while shared |
 | `OrderedCollections` | `OrderedSet` over the ordered set of [set](https://github.com/rule-codes/set), copied when it is written while shared; `OrderedDictionary` holds an `OrderedSet` of its keys beside an array of its values, as Apple's does |
