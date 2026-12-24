@@ -84,17 +84,17 @@ extension OrderedSet.SubSequence: Swift.Sequence {
         initializing ptr: UnsafeMutableBufferPointer<Element>
     ) -> (Iterator, UnsafeMutableBufferPointer<Element>.Index) {
         guard !isEmpty else { return (makeIterator(), 0) }
-        // The members are contiguous, so the slice always has storage to give.
-        let copied: Int = _slice.withContiguousStorageIfAvailable { buffer in
-            guard let p = ptr.baseAddress else {
-                preconditionFailure("Attempt to copy contents into nil buffer pointer")
-            }
-            let c = Swift.min(buffer.count, ptr.count)
-            if c > 0 {
-                unsafe p.initialize(from: buffer.baseAddress!, count: c)
-            }
-            return c
-        } ?? 0
+        let copied: Int =
+            _slice.withContiguousStorageIfAvailable { buffer in
+                guard let p = ptr.baseAddress else {
+                    preconditionFailure("Attempt to copy contents into nil buffer pointer")
+                }
+                let c = Swift.min(buffer.count, ptr.count)
+                if c > 0 {
+                    unsafe p.initialize(from: buffer.baseAddress!, count: c)
+                }
+                return c
+            } ?? 0
         return (
             Iterator(_elements: self, _position: _bounds.lowerBound + copied),
             copied
