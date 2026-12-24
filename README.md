@@ -10,6 +10,7 @@ Code that is written against Apple's library builds against this one when its ma
 
 | Module | What gives it here |
 |---|---|
+| `DequeModule` | `RigidDeque` holds a bounded ring of [buffer](https://github.com/rule-codes/buffer), `UniqueDeque` a `RigidDeque` that it grows, and `Deque` a `UniqueDeque` in a box of [ownership](https://github.com/rule-codes/ownership), copied when it is written while shared |
 | `HeapModule` | a wrapper that holds a `Heap.DoubleEnded` of [heap](https://github.com/rule-codes/heap), copied when it is written while shared |
 | `OrderedCollections` | `OrderedSet` over the ordered set of [set](https://github.com/rule-codes/set), copied when it is written while shared; `OrderedDictionary` holds an `OrderedSet` of its keys beside an array of its values, as Apple's does |
 | `TrailingElementsModule` | wrappers that hold a `Storage.Headed` of [storage](https://github.com/rule-codes/storage) over the memory of [memory](https://github.com/rule-codes/memory), with the elements one header stride behind the header |

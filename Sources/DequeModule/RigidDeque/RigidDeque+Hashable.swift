@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,40 +9,22 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 
-#if !COLLECTIONS_SINGLE_MODULE
-import InternalCollectionsUtilities
-#endif
+// Changed by rule-forks from the original. The changes are in the history of this repository.
 
-#if compiler(>=6.4)
-@available(SwiftStdlib 6.4, *)
+public import InternalCollectionsUtilities
+
 extension RigidDeque: Hashable where Element: Hashable & ~Copyable {
 }
 
-@available(SwiftStdlib 5.0, *)
 extension RigidDeque where Element: Hashable & ~Copyable {
-  @inlinable
-  public func hash(into hasher: inout Hasher) {
-    hasher.combine(self.count)
-    let segments = unsafe self._handle.segments()
-    unsafe segments.first.span._hashContents(into: &hasher)
-    if let second = unsafe segments.second {
-      unsafe second.span._hashContents(into: &hasher)
+    @inlinable
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(self.count)
+        var offset = 0
+        while offset < count {
+            nextSpan(after: &offset)._hashContents(into: &hasher)
+        }
     }
-  }
 }
-#else
-@available(SwiftStdlib 5.0, *)
-extension RigidDeque where Element: Hashable {
-  @inlinable
-  public func hash(into hasher: inout Hasher) {
-    hasher.combine(self.count)
-    let segments = unsafe self._handle.segments()
-    unsafe segments.first.span._hashContents(into: &hasher)
-    if let second = unsafe segments.second {
-      unsafe second.span._hashContents(into: &hasher)
-    }
-  }
-}
-#endif

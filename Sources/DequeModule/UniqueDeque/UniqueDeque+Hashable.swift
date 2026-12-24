@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,26 +9,16 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 
-#if compiler(>=6.4)
-@available(SwiftStdlib 6.4, *)
+// Changed by rule-forks from the original. The changes are in the history of this repository.
+
 extension UniqueDeque: Hashable where Element: Hashable & ~Copyable {
 }
 
-@available(SwiftStdlib 5.0, *)
 extension UniqueDeque where Element: Hashable & ~Copyable {
-  @inlinable
-  public func hash(into hasher: inout Hasher) {
-    self._storage.hash(into: &hasher)
-  }
+    @inlinable
+    public func hash(into hasher: inout Hasher) {
+        self._storage.hash(into: &hasher)
+    }
 }
-#else
-@available(SwiftStdlib 5.0, *)
-extension UniqueDeque where Element: Hashable {
-  @inlinable
-  public func hash(into hasher: inout Hasher) {
-    self._storage.hash(into: &hasher)
-  }
-}
-#endif

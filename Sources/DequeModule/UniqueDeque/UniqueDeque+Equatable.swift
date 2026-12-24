@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,43 +9,27 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 
-#if !COLLECTIONS_SINGLE_MODULE
+// Changed by rule-forks from the original. The changes are in the history of this repository.
+
 import InternalCollectionsUtilities
-#endif
 
-@available(SwiftStdlib 5.0, *)
 extension UniqueDeque where Element: ~Copyable {
-  public func isTriviallyIdentical(to other: borrowing Self) -> Bool {
-    self._storage.isTriviallyIdentical(to: other._storage)
-  }
+    public func isTriviallyIdentical(to other: borrowing Self) -> Bool {
+        self._storage.isTriviallyIdentical(to: other._storage)
+    }
 }
 
-#if compiler(>=6.4)
-@available(SwiftStdlib 6.4, *)
 extension UniqueDeque: Equatable where Element: Equatable & ~Copyable {
 }
 
-@available(SwiftStdlib 5.0, *)
 extension UniqueDeque where Element: Equatable & ~Copyable {
-  @inlinable
-  public static func ==(
-    left: borrowing Self,
-    right: borrowing Self
-  ) -> Bool {
-    left._storage == right._storage
-  }
+    @inlinable
+    public static func == (
+        left: borrowing Self,
+        right: borrowing Self
+    ) -> Bool {
+        left._storage == right._storage
+    }
 }
-#else
-@available(SwiftStdlib 5.0, *)
-extension UniqueDeque where Element: Equatable {
-  @inlinable
-  public static func ==(
-    left: borrowing Self,
-    right: borrowing Self
-  ) -> Bool {
-    left._storage == right._storage
-  }
-}
-#endif

@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,22 +9,19 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 
-#if compiler(>=6.4)
+// Changed by rule-forks from the original. The changes are in the history of this repository.
 
-@available(SwiftStdlib 5.0, *)
 extension UniqueDeque: Iterable where Element: ~Copyable {
-  public typealias BorrowingIterator = RigidDeque<Element>.BorrowingIterator
+    public typealias BorrowingIterator = RigidDeque<Element>.BorrowingIterator
 
-  @inlinable
-  public var underestimatedCount: Int { count }
+    @inlinable
+    public var underestimatedCount: Int { count }
 
-  @_alwaysEmitIntoClient
-  @_lifetime(borrow self)
-  public borrowing func makeBorrowingIterator() -> BorrowingIterator {
-    BorrowingIterator(_deque: self._storage)
-  }
+    @_alwaysEmitIntoClient
+    @_lifetime(borrow self)
+    public borrowing func makeBorrowingIterator() -> BorrowingIterator {
+        BorrowingIterator(_deque: self._storage)
+    }
 }
-
-#endif
