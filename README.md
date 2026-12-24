@@ -12,6 +12,7 @@ Code that is written against Apple's library builds against this one when its ma
 |---|---|
 | `HeapModule` | a wrapper that holds a `Heap.DoubleEnded` of [heap](https://github.com/rule-codes/heap), copied when it is written while shared |
 | `HashTreeCollections` | `TreeSet` and `TreeDictionary` hold the persistent set of [set](https://github.com/rule-codes/set) and the persistent dictionary of [dictionary](https://github.com/rule-codes/dictionary), which stand on [hash-trie](https://github.com/rule-codes/hash-trie); an index is the rank of its element |
+| `TrailingElementsModule` | wrappers that hold a `Storage.Headed` of [storage](https://github.com/rule-codes/storage) over the memory of [memory](https://github.com/rule-codes/memory), with the elements one header stride behind the header |
 | Every other module | Apple's code |
 
 ```swift
