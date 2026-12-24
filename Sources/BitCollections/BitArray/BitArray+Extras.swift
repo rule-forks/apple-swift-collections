@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,45 +9,45 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+
+// Changed by rule-forks from the original. The changes are in the history of this repository.
+
+import Bit_Vector
 
 extension BitArray {
-  /// Set the count of this bit array to `count`, by either truncating it or
-  /// extending it by appending the specified Boolean value (`false` by default).
-  ///
-  /// - Parameter count: The desired count of the bit array on return.
-  /// - Parameter padding: The value to append the array if the array is
-  ///    currently too short.
-  public mutating func truncateOrExtend(
-    toCount count: Int,
-    with padding: Bool = false
-  ) {
-    precondition(count >= 0, "Cannot set a negative count")
-    if count < _count {
-      _removeLast(self.count - count)
-    } else if count > _count {
-      _extend(by: count - self.count, with: padding)
+    public mutating func insert(
+        repeating value: Bool,
+        count: Int,
+        at index: Int
+    ) {
+        precondition(count >= 0, "Cannot add a negative number of items")
+        precondition(index >= 0 && index <= self.count, "Index out of bounds")
+        Self._checked { () throws(Bit.Vector.Dynamic.Error) in
+            try _base.insert(
+                repeating: Bit(value),
+                count: Self._length(count),
+                at: Self._position(index)
+            )
+        }
     }
-  }
+
+    public mutating func append(repeating value: Bool, count: Int) {
+        precondition(count >= 0, "Cannot add a negative number of items")
+        _extend(by: count, with: value)
+    }
 }
 
 extension BitArray {
-  public mutating func insert(
-    repeating value: Bool,
-    count: Int,
-    at index: Int
-  ) {
-    precondition(count >= 0, "Cannot add a negative number of items")
-    precondition(index >= 0 && index <= self.count, "Index out of bounds")
-    guard count > 0 else { return }
-    _extend(by: count, with: false)
-    _copy(from: index ..< self.count - count, to: index + count)
-    fill(in: index ..< index + count, with: value)
-  }
-
-  public mutating func append(repeating value: Bool, count: Int) {
-    precondition(count >= 0, "Cannot add a negative number of items")
-    guard count > 0 else { return }
-    _extend(by: count, with: value)
-  }
+    public mutating func truncateOrExtend(
+        toCount count: Int,
+        with padding: Bool = false
+    ) {
+        precondition(count >= 0, "Cannot set a negative count")
+        if count < self.count {
+            _removeLast(self.count - count)
+        } else if count > self.count {
+            _extend(by: count - self.count, with: padding)
+        }
+    }
 }

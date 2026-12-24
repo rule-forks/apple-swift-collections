@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,86 +9,46 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+
+// Changed by rule-forks from the original. The changes are in the history of this repository.
+
+import Bitset
 
 #if !COLLECTIONS_SINGLE_MODULE
-import InternalCollectionsUtilities
+    import InternalCollectionsUtilities
 #endif
 
 extension BitSet {
-  /// Returns a new set with the elements of both this and the given set.
-  ///
-  ///     let set: BitSet = [1, 2, 3, 4]
-  ///     let other: BitSet = [0, 2, 4, 6]
-  ///     set.union(other) // [0, 1, 2, 3, 4, 6]
-  ///
-  /// - Parameter other: The set of elements to insert.
-  ///
-  /// - Complexity: O(*max*), where *max* is the largest item in either input.
-  public func union(_ other: BitSet) -> BitSet {
-    unsafe self._read { first in
-      unsafe other._read { second in
-        unsafe Self(
-          _combining: (first, second),
-          includingTail: true,
-          using: { $0.union($1) })
-      }
+    public func union(_ other: BitSet) -> BitSet {
+        var result = self
+        result.formUnion(other)
+        return result
     }
-  }
 
-  /// Returns a new set with the elements of both this and the given set.
-  ///
-  ///     let set: BitSet = [1, 2, 3, 4]
-  ///     let other: BitSet = [0, 2, 4, 6]
-  ///     set.union(other) // [0, 1, 2, 3, 4, 6]
-  ///
-  /// - Parameter other: The set of elements to insert.
-  ///
-  /// - Complexity: O(*max*), where *max* is the largest item in either input.
-  public func union(_ other: BitSet.Counted) -> BitSet {
-    union(other._bits)
-  }
+    public func union(_ other: BitSet.Counted) -> BitSet {
+        union(other._bits)
+    }
 
-  /// Returns a new set with the elements of both this set and the given
-  /// range of integers.
-  ///
-  ///     let set: BitSet = [1, 2, 3, 4]
-  ///     set.union(3 ..< 7) // [1, 2, 3, 4, 5, 6]
-  ///
-  /// - Parameter other: A range of nonnegative integers.
-  ///
-  /// - Complexity: O(*max*), where *max* is the largest item in either input.
-  public func union(_ other: Range<Int>) -> BitSet {
-    var result = self
-    result.formUnion(other)
-    return result
-  }
+    public func union(_ other: Range<Int>) -> BitSet {
+        var result = self
+        result.formUnion(other)
+        return result
+    }
 
-  /// Returns a new set with the elements of both this set and the given
-  /// sequence of integers.
-  ///
-  ///     let set: BitSet = [1, 2, 3, 4]
-  ///     let other = [6, 4, 2, 0, 2, 0]
-  ///     set.union(other) // [0, 1, 2, 3, 4, 6]
-  ///
-  /// - Parameter other: A sequence of nonnegative integers.
-  ///
-  /// - Complexity: O(*max*) + *k*, where *max* is the largest item in either
-  ///    input, and *k* is the complexity of iterating over all elements in
-  ///    `other`.
-  @inlinable
-  public func union(_ other: __owned some Sequence<Int>) -> BitSet {
-    if let other = _specialize(other, for: BitSet.self) {
-      return union(other)
+    @inlinable
+    public func union(_ other: __owned some Swift.Sequence<Int>) -> BitSet {
+        if let other = _specialize(other, for: BitSet.self) {
+            return union(other)
+        }
+        if let other = _specialize(other, for: BitSet.Counted.self) {
+            return union(other)
+        }
+        if let other = _specialize(other, for: Range<Int>.self) {
+            return union(other)
+        }
+        var result = self
+        result.formUnion(other)
+        return result
     }
-    if let other = _specialize(other, for: BitSet.Counted.self) {
-      return union(other)
-    }
-    if let other = _specialize(other, for: Range<Int>.self) {
-      return union(other)
-    }
-    var result = self
-    result.formUnion(other)
-    return result
-  }
 }

@@ -31,6 +31,8 @@ let package = Package(
         .trait(name: "UnstableSortedCollections", description: "SortedSet and SortedDictionary, which may change in any version"),
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/bit", branch: "main", traits: ["Vector"]),
+        .package(url: "https://github.com/rule-codes/bitset", branch: "main"),
         .package(url: "https://github.com/rule-codes/heap", branch: "main"),
         .package(url: "https://github.com/rule-codes/index", branch: "main"),
         .package(url: "https://github.com/rule-codes/ownership", branch: "main"),
@@ -76,7 +78,9 @@ let package = Package(
         .target(
             name: "BitCollections",
             dependencies: [
-                .target(name: "InternalCollectionsUtilities")
+                .target(name: "InternalCollectionsUtilities"),
+                .product(name: "Bit Vector", package: "bit"),
+                .product(name: "Bitset", package: "bitset"),
             ]
         ),
         .testTarget(
@@ -274,7 +278,6 @@ let apple = [
     "InternalCollectionsUtilities",
     "BasicContainers",
     "BasicContainersTests",
-    "BitCollections",
     "BitCollectionsTests",
     "ContainersPreview",
     "ContainersTests",

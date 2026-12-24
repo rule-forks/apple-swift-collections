@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,40 +9,32 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+
+// Changed by rule-forks from the original. The changes are in the history of this repository.
+
+import Bit_Vector
 
 extension BitArray {
-  /// Set every bit of this array to `value` (`true` by default).
-  ///
-  /// - Parameter value: The Boolean value to which to set the array's elements.
-  public mutating func fill(with value: Bool = true) {
-    fill(in: unsafe Range(uncheckedBounds: (0, count)), with: value)
-  }
-
-  /// Set every bit of this array within the specified range to `value`
-  /// (`true` by default).
-  ///
-  /// - Parameter range: The range whose elements to overwrite.
-  /// - Parameter value: The Boolean value to which to set the array's elements.
-  public mutating func fill(in range: Range<Int>, with value: Bool = true) {
-    unsafe _update { handle in
-      if value {
-        unsafe handle.fill(in: range)
-      } else {
-        unsafe handle.clear(in: range)
-      }
+    public mutating func fill(with value: Bool = true) {
+        fill(in: 0..<count, with: value)
     }
-  }
 
-  /// Set every bit of this array within the specified range to `value`
-  /// (`true` by default).
-  ///
-  /// - Parameter range: The range whose elements to overwrite.
-  /// - Parameter value: The Boolean value to which to set the array's elements.
-  public mutating func fill(
-    in range: some RangeExpression<Int>,
-    with value: Bool = true
-  ) {
-    fill(in: range.relative(to: self), with: value)
-  }
+    public mutating func fill(in range: Range<Int>, with value: Bool = true) {
+        precondition(
+            range.lowerBound >= 0 && range.upperBound <= count,
+            "Range out of bounds"
+        )
+        let positions = Self._positions(range)
+        Self._checked { () throws(Bit.Vector.Dynamic.Error) in
+            try _base.fill(positions, with: Bit(value))
+        }
+    }
+
+    public mutating func fill(
+        in range: some RangeExpression<Int>,
+        with value: Bool = true
+    ) {
+        fill(in: range.relative(to: self), with: value)
+    }
 }

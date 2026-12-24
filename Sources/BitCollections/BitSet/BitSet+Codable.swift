@@ -1,4 +1,4 @@
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
 //
 // This source file is part of the Swift Collections open source project
 //
@@ -9,32 +9,81 @@
 //
 // SPDX-License-Identifier: Apache-2.0 WITH Swift-exception
 //
-//===----------------------------------------------------------------------===//
+// ===----------------------------------------------------------------------===//
+
+// Changed by rule-forks from the original. The changes are in the history of this repository.
+
+import Bitset
 
 #if !$Embedded
-extension BitSet: Codable {
-  /// Encodes this bit set into the given encoder.
-  ///
-  /// Bit sets are encoded as an unkeyed container of `UInt64` values,
-  /// representing pieces of the underlying bitmap.
-  ///
-  /// - Parameter encoder: The encoder to write data to.
-  public func encode(to encoder: Encoder) throws {
-    var container = encoder.unkeyedContainer()
-    try _storage._encodeAsUInt64(to: &container)
-  }
+    extension BitSet: Codable {
+        public func encode(to encoder: any Encoder) throws {
+            var container = encoder.unkeyedContainer()
+            try _words._encodeAsUInt64(to: &container)
+        }
 
-  /// Creates a new bit set by decoding from the given decoder.
-  ///
-  /// Bit sets are encoded as an unkeyed container of `UInt64` values,
-  /// representing pieces of the underlying bitmap.
-  ///
-  /// - Parameter decoder: The decoder to read data from.
-  public init(from decoder: Decoder) throws {
-    var container = try decoder.unkeyedContainer()
-    let words = try [_Word](
-      _fromUInt64: &container, reservingCount: container.count)
-    self.init(_words: words)
-  }
-}
+        public init(from decoder: any Decoder) throws {
+            var container = try decoder.unkeyedContainer()
+            let words = try [UInt](
+                _fromUInt64: &container,
+                reservingCount: container.count
+            )
+            self.init(_words: words)
+        }
+    }
+
+    extension Array where Element == UInt {
+        internal func _encodeAsUInt64(
+            to container: inout any UnkeyedEncodingContainer
+        ) throws {
+            if UInt.bitWidth == 64 {
+                for word in self {
+                    try container.encode(UInt64(truncatingIfNeeded: word))
+                }
+                return
+            }
+            assert(UInt.bitWidth == 32, "Unsupported platform")
+            var first = true
+            var w: UInt64 = 0
+            for word in self {
+                if first {
+                    w = UInt64(truncatingIfNeeded: word)
+                    first = false
+                } else {
+                    w |= UInt64(truncatingIfNeeded: word) &<< 32
+                    try container.encode(w)
+                    first = true
+                }
+            }
+            if !first {
+                try container.encode(w)
+            }
+        }
+
+        internal init(
+            _fromUInt64 container: inout any UnkeyedDecodingContainer,
+            reservingCount count: Int? = nil
+        ) throws {
+            self = []
+            if UInt.bitWidth == 64 {
+                if let c = count {
+                    self.reserveCapacity(c)
+                }
+                while !container.isAtEnd {
+                    let v = try container.decode(UInt64.self)
+                    self.append(UInt(truncatingIfNeeded: v))
+                }
+                return
+            }
+            assert(UInt.bitWidth == 32, "Unsupported platform")
+            if let c = count {
+                self.reserveCapacity(2 * c)
+            }
+            while !container.isAtEnd {
+                let v = try container.decode(UInt64.self)
+                self.append(UInt(truncatingIfNeeded: v))
+                self.append(UInt(truncatingIfNeeded: v &>> 32))
+            }
+        }
+    }
 #endif

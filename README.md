@@ -10,6 +10,7 @@ Code that is written against Apple's library builds against this one when its ma
 
 | Module | What gives it here |
 |---|---|
+| `BitCollections` | a `BitArray` that holds a `Bit.Vector.Dynamic` of [bit](https://github.com/rule-codes/bit), and a `BitSet` that holds a `Bitset` of [bitset](https://github.com/rule-codes/bitset) |
 | `HeapModule` | a wrapper that holds a `Heap.DoubleEnded` of [heap](https://github.com/rule-codes/heap), copied when it is written while shared |
 | Every other module | Apple's code |
 
