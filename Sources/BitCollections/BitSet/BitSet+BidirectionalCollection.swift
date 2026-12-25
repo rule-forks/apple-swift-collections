@@ -114,7 +114,7 @@ extension BitSet: Swift.Collection, BidirectionalCollection {
 
     public func index(_ index: Index, offsetBy distance: Int) -> Index {
         if let member = _base.member(
-            offset: distance,
+            offset: Difference(exactly: distance),
             from: Self._ordinal(index._value)
         ) {
             return Index(_value: UInt(bitPattern: Int(bitPattern: member)))

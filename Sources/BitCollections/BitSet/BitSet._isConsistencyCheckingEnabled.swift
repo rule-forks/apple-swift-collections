@@ -29,7 +29,7 @@ extension BitSet {
         @_effects(releasenone)
         public func _checkInvariants() {
             precondition(
-                (_base.max == nil) == (_base.wordCount == 0),
+                (_base.max == nil) == _base.words.isEmpty,
                 "Extraneous tail slot"
             )
         }

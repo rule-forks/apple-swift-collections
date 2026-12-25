@@ -17,7 +17,7 @@ import Bitset
 
 extension BitSet: Hashable {
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(_base.wordCount)
+        hasher.combine(_base.words.count)
         hasher.combine(_base)
     }
 }

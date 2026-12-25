@@ -37,11 +37,11 @@ extension BitSet {
     }
 
     internal var _endValue: UInt {
-        UInt(bitPattern: _base.wordCount) &* UInt(UInt.bitWidth)
+        UInt(bitPattern: _base.words.count) &* UInt(UInt.bitWidth)
     }
 
     internal var _words: [UInt] {
-        (0..<_base.wordCount).map { _base.word(at: $0) }
+        Array(_base.words)
     }
 
     internal func _member(atOrAfter value: UInt) -> UInt? {
@@ -52,6 +52,6 @@ extension BitSet {
     }
 
     internal func _count(in range: Range<UInt>) -> Int {
-        _base.count(in: Self._ordinals(range))
+        Int(bitPattern: _base.count(in: Self._ordinals(range)))
     }
 }
