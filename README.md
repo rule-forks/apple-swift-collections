@@ -51,6 +51,8 @@ swift package config set-mirror --original https://github.com/apple/swift-collec
 
 A scratch package on Linux with Swift 6.4.4 that also takes Apple's swift-async-algorithms proved these lines on 25 December 2026: with the mirrors it builds and runs. Without it the build still passes, with a warning that the two addresses have one identity, which SwiftPM says will become an error.
 
+On Apple platforms a mirror helps only where the package that takes the original declares version 27 too: SwiftPM refuses a package that depends on one with a higher minimum version than its own. Most libraries declare a lower one, and such a library needs a fork of its own before it can stand beside this one there. Linux has no such limit.
+
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4.
 
 The traits `UnstableContainersPreview`, `UnstableHashedContainers` and `UnstableSortedCollections` are off by default, as in Apple's package.
