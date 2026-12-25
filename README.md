@@ -56,6 +56,8 @@ Every test file of Apple's that is here is unchanged.
 
 The fork's own tests, in `Fork Tests`, cover what Apple's tests do not reach.
 
+The fork's check also gives this package and Apple's 1.7.8 the same input, made from a seed, and compares what comes out (`Tests/Same Input`, run by `rule codes fork input`).
+
 No rule.codes package depends on this one.
 
 ## What differs from swift-collections
