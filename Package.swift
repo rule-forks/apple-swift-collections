@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "apple-swift-collections",
+    name: "swift-collections",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),

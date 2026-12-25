@@ -1,4 +1,4 @@
-# apple-swift-collections
+# swift-collections
 
 Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
 
@@ -32,8 +32,8 @@ Code that is written against Apple's library builds against this one when its ma
 .product(name: "Collections", package: "swift-collections")
 
 // This fork
-.package(url: "https://github.com/rule-forks/apple-swift-collections", branch: "main")
-.product(name: "Collections", package: "apple-swift-collections")
+.package(url: "https://github.com/rule-forks/swift-collections", branch: "main")
+.product(name: "Collections", package: "swift-collections")
 ```
 
 On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
@@ -45,7 +45,7 @@ platforms: [.macOS("27.0"), .iOS("27.0")]
 SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it. Where another dependency still takes `https://github.com/apple/swift-collections`, the root package also sets a mirror, and SwiftPM fetches this fork in its place:
 
 ```sh
-swift package config set-mirror --original https://github.com/apple/swift-collections --mirror https://github.com/rule-forks/apple-swift-collections
+swift package config set-mirror --original https://github.com/apple/swift-collections --mirror https://github.com/rule-forks/swift-collections
 ```
 
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4.
