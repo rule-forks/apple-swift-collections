@@ -42,11 +42,14 @@ On Apple platforms the manifest also declares at least version 27 for each platf
 platforms: [.macOS("27.0"), .iOS("27.0")]
 ```
 
-SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it. Where another dependency still takes `https://github.com/apple/swift-collections`, the root package also sets a mirror, and SwiftPM fetches this fork in its place:
+SwiftPM names a package by the last part of its URL, which is the upstream's name here, so the `package:` names stay. Where another dependency still takes `https://github.com/apple/swift-collections`, the root package also sets a mirror, and SwiftPM fetches this fork in its place. SwiftPM reads the address with `.git` at its end as another one, so write the address as the other dependency writes it: set the line that fits, or both:
 
 ```sh
 swift package config set-mirror --original https://github.com/apple/swift-collections --mirror https://github.com/rule-forks/swift-collections
+swift package config set-mirror --original https://github.com/apple/swift-collections.git --mirror https://github.com/rule-forks/swift-collections
 ```
+
+A scratch package on Linux with Swift 6.4.4 that also takes Apple's swift-async-algorithms proved these lines on 25 December 2026: with the mirrors it builds and runs. Without it the build still passes, with a warning that the two addresses have one identity, which SwiftPM says will become an error.
 
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4.
 
