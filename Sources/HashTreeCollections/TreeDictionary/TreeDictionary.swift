@@ -54,15 +54,7 @@ extension TreeDictionary {
         }
         _modify {
             _invalidateIndices()
-            let member = _Member(key)
-            let held = _trie.entry(key: member)?.key
-            var value = _trie.remove(key: member)
-            defer {
-                if let value {
-                    _trie.insert(key: held ?? member, value: value)
-                }
-            }
-            yield &value
+            yield &_trie[_Member(key)]
         }
     }
 
@@ -77,13 +69,7 @@ extension TreeDictionary {
         }
         _modify {
             _invalidateIndices()
-            let member = _Member(key)
-            let held = _trie.entry(key: member)?.key
-            var value = _trie.remove(key: member) ?? defaultValue()
-            defer {
-                _trie.insert(key: held ?? member, value: value)
-            }
-            yield &value
+            yield &_trie[_Member(key), default: defaultValue()]
         }
     }
 
