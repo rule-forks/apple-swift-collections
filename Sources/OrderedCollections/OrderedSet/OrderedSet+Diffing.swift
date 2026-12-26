@@ -15,6 +15,7 @@
 
 extension OrderedSet {
     @available(macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0, *)
+    @inlinable
     public func difference(
         from other: Self
     ) -> CollectionDifference<Element> {
@@ -66,6 +67,7 @@ extension OrderedSet {
     }
 
     @available(macOS 10.15, iOS 13.0, watchOS 6.0, tvOS 13.0, *)
+    @inlinable
     public func applying(_ difference: CollectionDifference<Element>) -> Self? {
         guard let array = self.elements.applying(difference) else { return nil }
         let result = OrderedSet(array)
