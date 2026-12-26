@@ -68,6 +68,8 @@ No rule.codes package depends on this one.
 ## What differs from swift-collections
 
 - compile `Tests/OrderedCollectionsTests/HashTable/HashTableTests.swift`: its 22 tests are of `_HashTable`, the hash table inside Apple's module. Members are found through [hash-table](https://github.com/rule-codes/hash-table) here, so that type is gone; the tests are of internals, not of the API.
+- slower `HashTreeCollections.TreeDictionary.index(forKey:)`: about 2.8 times Apple's instructions on Linux, of which a plain lookup of the key is 2.4: the trie is [hash-trie](https://github.com/rule-codes/hash-trie)'s, whose nodes are arrays that are read without unsafe pointers.
+- slower `HashTreeCollections.TreeDictionary.subscript(Index)`: an index holds its way down the trie and no pointer into it, so each read walks from the root: about 8 times Apple's instructions for the read alone, and about 2.3 times in a loop over `indices`, for `TreeSet` too.
 
 ## License
 
