@@ -17,25 +17,29 @@ import InternalCollectionsUtilities
 public import Ownership
 
 extension Deque: Swift.Sequence {
+    // SAFETY: `_cursor` points into the storage that `_base` keeps alive. The storage of a deque that another value
+    // holds is never changed in place, so the run stays where it is while the iterator lives.
     @frozen
-    public struct Iterator: IteratorProtocol {
+    @safe
+    public struct Iterator {
         @usableFromInline
         internal let _base: Deque
 
         @usableFromInline
         internal var _offset: Int
 
+        @usableFromInline
+        internal var _cursor: UnsafePointer<Element>?
+
+        @usableFromInline
+        internal var _remaining: Int
+
         @inlinable
         internal init(_base: Deque, from offset: Int = 0) {
             self._base = _base
             self._offset = offset
-        }
-
-        @inlinable
-        public mutating func next() -> Element? {
-            guard _offset < _base.count else { return nil }
-            defer { _offset += 1 }
-            return _base._storage.value[_offset]
+            unsafe self._cursor = nil
+            self._remaining = 0
         }
     }
 
@@ -69,7 +73,31 @@ extension Deque: Swift.Sequence {
     }
 }
 
-extension Deque.Iterator: Sendable where Element: Sendable {}
+extension Deque.Iterator: IteratorProtocol {
+    @inlinable
+    public mutating func next() -> Element? {
+        if _remaining == 0 {
+            guard _offset < _base.count else { return nil }
+            _startNextRun()
+        }
+        let element = unsafe _cursor.unsafelyUnwrapped.pointee
+        unsafe _cursor = _cursor.unsafelyUnwrapped + 1
+        _remaining &-= 1
+        return element
+    }
+
+    @inlinable
+    internal mutating func _startNextRun() {
+        let run = unsafe _base._storage.value._storage._handle._runs(forOffsets: _offset..<_base.count).first
+        unsafe _cursor = UnsafePointer(run.baseAddress)
+        _remaining = run.count
+        _offset += run.count
+    }
+}
+
+// SAFETY: the pointer only reads storage that the iterator's own copy of the deque holds and no one changes, so the
+// iterator may go wherever a `Sendable` deque may.
+extension Deque.Iterator: @unchecked Sendable where Element: Sendable {}
 
 extension Deque: RandomAccessCollection {
     public typealias Index = Int
