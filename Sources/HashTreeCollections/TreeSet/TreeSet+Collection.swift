@@ -13,8 +13,11 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
+public import Empty
 public import Hash_Trie
+public import Ordinal
 public import Set_Persistent
+public import Tagged
 
 extension TreeSet: Swift.Collection {
     @inlinable
@@ -37,9 +40,21 @@ extension TreeSet: Swift.Collection {
         _index(count)
     }
 
-    @usableFromInline
+    @inlinable
     internal func _index(_ rank: Int) -> Index {
-        Index(_stamp: _stamp, rank: rank, location: _set.trie._location(rank))
+        Index(_stamp: _stamp, location: _set.trie.location(of: Tagged(Ordinal(UInt(rank)))))
+    }
+
+    @inlinable
+    internal func _rank(_ i: Index) -> Int {
+        Int(bitPattern: _set.trie.position(at: i._location))
+    }
+
+    @inlinable
+    internal func _index(_ i: Index, offsetBy distance: Int) -> Index {
+        let rank = _rank(i)
+        precondition(distance >= -rank && distance <= count - rank, "Index offset out of bounds")
+        return _index(rank + distance)
     }
 
     @inlinable
@@ -55,15 +70,15 @@ extension TreeSet: Swift.Collection {
     @inlinable
     public subscript(position: Index) -> Element {
         precondition(_isValid(position), "Invalid index")
-        precondition(position._rank < count, "Cannot get element at endIndex")
-        return _set.trie._element(position._rank).key.base
+        precondition(!position._location.isEnd, "Cannot get element at endIndex")
+        return _set.trie[location: position._location].key.base
     }
 
     @inlinable
     public func formIndex(after i: inout Index) {
         precondition(_isValid(i), "Invalid index")
-        precondition(i._rank < count, "The end index has no successor")
-        i = _index(i._rank + 1)
+        precondition(!i._location.isEnd, "The end index has no successor")
+        i._location = _set.trie.location(after: i._location)
     }
 
     @inlinable
@@ -76,21 +91,26 @@ extension TreeSet: Swift.Collection {
     @inlinable
     public func distance(from start: Index, to end: Index) -> Int {
         precondition(_isValid(start) && _isValid(end), "Invalid index")
-        return end._rank - start._rank
+        return _rank(end) - _rank(start)
     }
 
     @inlinable
     public func index(_ i: Index, offsetBy distance: Int) -> Index {
         precondition(_isValid(i), "Invalid index")
-        return _index(_set.trie._rank(i._rank, offsetBy: distance))
+        return _index(i, offsetBy: distance)
     }
 
     @inlinable
     public func index(_ i: Index, offsetBy distance: Int, limitedBy limit: Index) -> Index? {
         precondition(_isValid(i), "Invalid index")
         precondition(_isValid(limit), "Invalid limit index")
-        let rank = _set.trie._rank(i._rank, offsetBy: distance, limitedBy: limit._rank)
-        return rank.map { _index($0) }
+        let rank = _rank(i)
+        let bound = _rank(limit)
+        let blocks =
+            distance >= 0
+            ? bound >= rank && distance > bound - rank
+            : bound <= rank && distance < bound - rank
+        return blocks ? nil : _index(i, offsetBy: distance)
     }
 }
 
@@ -107,7 +127,7 @@ extension TreeSet {
 
     @inlinable
     public func firstIndex(of element: Element) -> Index? {
-        _set.trie._rank(of: _Member(element)).map { _index($0) }
+        _set.trie.location(key: _Member(element)).map { Index(_stamp: _stamp, location: $0) }
     }
 
     @inlinable

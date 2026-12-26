@@ -15,6 +15,8 @@
 
 public import Cardinal
 public import Hash_Trie
+public import Ordinal
+public import Tagged
 
 extension TreeDictionary: Swift.Collection {
     @inlinable
@@ -37,9 +39,21 @@ extension TreeDictionary: Swift.Collection {
         _index(count)
     }
 
-    @usableFromInline
+    @inlinable
     internal func _index(_ rank: Int) -> Index {
-        Index(_stamp: _stamp, rank: rank, location: _trie._location(rank))
+        Index(_stamp: _stamp, location: _trie.location(of: Tagged(Ordinal(UInt(rank)))))
+    }
+
+    @inlinable
+    internal func _rank(_ i: Index) -> Int {
+        Int(bitPattern: _trie.position(at: i._location))
+    }
+
+    @inlinable
+    internal func _index(_ i: Index, offsetBy distance: Int) -> Index {
+        let rank = _rank(i)
+        precondition(distance >= -rank && distance <= count - rank, "Index offset out of bounds")
+        return _index(rank + distance)
     }
 
     @inlinable
@@ -55,16 +69,16 @@ extension TreeDictionary: Swift.Collection {
     @inlinable
     public subscript(position: Index) -> Element {
         precondition(_isValid(position), "Invalid index")
-        precondition(position._rank < count, "Cannot get element at endIndex")
-        let element = _trie._element(position._rank)
+        precondition(!position._location.isEnd, "Cannot get element at endIndex")
+        let element = _trie[location: position._location]
         return (element.key.base, element.value)
     }
 
     @inlinable
     public func formIndex(after i: inout Index) {
         precondition(_isValid(i), "Invalid index")
-        precondition(i._rank < count, "The end index has no successor")
-        i = _index(i._rank + 1)
+        precondition(!i._location.isEnd, "The end index has no successor")
+        i._location = _trie.location(after: i._location)
     }
 
     @inlinable
@@ -77,20 +91,25 @@ extension TreeDictionary: Swift.Collection {
     @inlinable
     public func distance(from start: Index, to end: Index) -> Int {
         precondition(_isValid(start) && _isValid(end), "Invalid index")
-        return end._rank - start._rank
+        return _rank(end) - _rank(start)
     }
 
     @inlinable
     public func index(_ i: Index, offsetBy distance: Int) -> Index {
         precondition(_isValid(i), "Invalid index")
-        return _index(_trie._rank(i._rank, offsetBy: distance))
+        return _index(i, offsetBy: distance)
     }
 
     @inlinable
     public func index(_ i: Index, offsetBy distance: Int, limitedBy limit: Index) -> Index? {
         precondition(_isValid(i), "Invalid index")
         precondition(_isValid(limit), "Invalid limit index")
-        let rank = _trie._rank(i._rank, offsetBy: distance, limitedBy: limit._rank)
-        return rank.map { _index($0) }
+        let rank = _rank(i)
+        let bound = _rank(limit)
+        let blocks =
+            distance >= 0
+            ? bound >= rank && distance > bound - rank
+            : bound <= rank && distance < bound - rank
+        return blocks ? nil : _index(i, offsetBy: distance)
     }
 }

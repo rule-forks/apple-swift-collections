@@ -164,7 +164,7 @@ extension TreeDictionary.Keys {
 extension TreeDictionary.Keys: Equatable {
     @inlinable
     public static func == (left: Self, right: Self) -> Bool {
-        left.count == right.count && left.allSatisfy { right.contains($0) }
+        left.count == right.count && left._base._trie.algebra.isSubset(of: right._base._trie)
     }
 }
 

@@ -89,7 +89,7 @@ extension TreeDictionary {
 
     @inlinable
     public func index(forKey key: Key) -> Index? {
-        _trie._rank(of: _Member(key)).map { _index($0) }
+        _trie.location(key: _Member(key)).map { Index(_stamp: _stamp, location: $0) }
     }
 
     @inlinable
@@ -131,7 +131,7 @@ extension TreeDictionary {
     @inlinable
     public mutating func remove(at index: Index) -> Element {
         precondition(_isValid(index), "Invalid index")
-        precondition(index._rank < count, "Cannot remove item at end index")
+        precondition(!index._location.isEnd, "Cannot remove item at end index")
         let element = self[index]
         _invalidateIndices()
         _trie.remove(key: _Member(element.key))
