@@ -21,7 +21,7 @@ extension Deque: Swift.Sequence {
     // holds is never changed in place, so the run stays where it is while the iterator lives.
     @frozen
     @safe
-    public struct Iterator {
+    public struct Iterator: IteratorProtocol {
         @usableFromInline
         internal let _base: Deque
 
@@ -40,6 +40,26 @@ extension Deque: Swift.Sequence {
             self._offset = offset
             unsafe self._cursor = nil
             self._remaining = 0
+        }
+
+        @inlinable
+        public mutating func next() -> Element? {
+            if _remaining == 0 {
+                guard _offset < _base.count else { return nil }
+                _startNextRun()
+            }
+            let element = unsafe _cursor.unsafelyUnwrapped.pointee
+            unsafe _cursor = _cursor.unsafelyUnwrapped + 1
+            _remaining &-= 1
+            return element
+        }
+
+        @inlinable
+        internal mutating func _startNextRun() {
+            let run = unsafe _base._storage.value._storage._handle._runs(forOffsets: _offset..<_base.count).first
+            unsafe _cursor = UnsafePointer(run.baseAddress)
+            _remaining = run.count
+            _offset += run.count
         }
     }
 
@@ -70,28 +90,6 @@ extension Deque: Swift.Sequence {
         _ body: (UnsafeBufferPointer<Element>) throws -> R
     ) rethrows -> R? {
         unsafe try _storage.value._storage._handle.withContiguousElements(body)
-    }
-}
-
-extension Deque.Iterator: IteratorProtocol {
-    @inlinable
-    public mutating func next() -> Element? {
-        if _remaining == 0 {
-            guard _offset < _base.count else { return nil }
-            _startNextRun()
-        }
-        let element = unsafe _cursor.unsafelyUnwrapped.pointee
-        unsafe _cursor = _cursor.unsafelyUnwrapped + 1
-        _remaining &-= 1
-        return element
-    }
-
-    @inlinable
-    internal mutating func _startNextRun() {
-        let run = unsafe _base._storage.value._storage._handle._runs(forOffsets: _offset..<_base.count).first
-        unsafe _cursor = UnsafePointer(run.baseAddress)
-        _remaining = run.count
-        _offset += run.count
     }
 }
 
