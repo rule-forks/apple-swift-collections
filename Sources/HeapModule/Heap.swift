@@ -142,8 +142,8 @@ extension Heap {
 
 extension Ownership.Box where Value: ~Copyable {
     @inlinable
-    internal init<Element>(heap: consuming Value) where Value == Heap::Heap<Element>.DoubleEnded {
-        self.init(heap, drain: { _ in }, clone: { $0.clone() })
+    internal init<Element: Swift::Comparable>(heap: consuming Value) where Value == Heap::Heap<Element>.DoubleEnded {
+        self.init(heap, strategy: HeapModule::Heap<Element>.Cloning.self)
     }
 }
 

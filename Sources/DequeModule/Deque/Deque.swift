@@ -36,7 +36,7 @@ extension Deque: Sendable where Element: Sendable {}
 extension Ownership.Box where Value: ~Copyable {
     @inlinable
     internal init<Element>(deque: consuming Value) where Value == UniqueDeque<Element> {
-        self.init(deque, drain: { _ in }, clone: { $0._copy() })
+        self.init(deque, strategy: Deque<Element>.Cloning.self)
     }
 }
 
