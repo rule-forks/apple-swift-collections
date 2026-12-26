@@ -13,9 +13,10 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
-import Bitset
+public import Bitset
 
 public struct BitSet {
+    @usableFromInline
     internal var _base: Bitset
 
     internal init(_base: Bitset) {
@@ -28,6 +29,7 @@ public struct BitSet {
 extension BitSet: Sendable {}
 
 extension BitSet {
+    @inlinable
     internal static func _ordinal(_ value: UInt) -> Ordinal {
         Ordinal(value)
     }
@@ -36,16 +38,17 @@ extension BitSet {
         _ordinal(range.lowerBound)..<_ordinal(range.upperBound)
     }
 
+    @inlinable
     internal var _endValue: UInt {
-        UInt(bitPattern: _base.words.count) &* UInt(UInt.bitWidth)
+        UInt(bitPattern: _base.occupiedWordCount) &* UInt(UInt.bitWidth)
     }
 
     internal var _words: [UInt] {
         Array(_base.words)
     }
 
+    @inlinable
     internal func _member(atOrAfter value: UInt) -> UInt? {
-        guard value < _endValue else { return nil }
         return _base.first(from: Self._ordinal(value)).map {
             UInt(bitPattern: Int(bitPattern: $0))
         }

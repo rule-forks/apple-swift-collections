@@ -13,18 +13,19 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
-import Bitset
+public import Bitset
 
 #if !COLLECTIONS_SINGLE_MODULE
     import InternalCollectionsUtilities
 #endif
 
 extension BitSet {
-    @usableFromInline
+    @inlinable
     internal func _contains(_ member: UInt) -> Bool {
         _base.contains(Self._ordinal(member))
     }
 
+    @inlinable
     public func contains(_ member: Int) -> Bool {
         guard let member = UInt(exactly: member) else { return false }
         return _contains(member)

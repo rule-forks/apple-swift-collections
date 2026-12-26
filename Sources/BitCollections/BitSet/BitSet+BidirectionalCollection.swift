@@ -88,9 +88,11 @@ extension BitSet: Swift.Collection, BidirectionalCollection {
         return v
     }
 
+    @inlinable
     public func index(after index: Index) -> Index {
-        precondition(index._value < _endValue, "Invalid index")
-        return Index(_value: _member(atOrAfter: index._value &+ 1) ?? _endValue)
+        let end = _endValue
+        precondition(index._value < end, "Invalid index")
+        return Index(_value: _member(atOrAfter: index._value &+ 1) ?? end)
     }
 
     public func index(before index: Index) -> Index {
