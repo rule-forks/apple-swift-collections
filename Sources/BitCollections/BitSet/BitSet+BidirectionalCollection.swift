@@ -13,7 +13,7 @@
 
 // Changed by rule-forks from the original. The changes are in the history of this repository.
 
-import Bitset
+public import Bitset
 
 #if !COLLECTIONS_SINGLE_MODULE
     import InternalCollectionsUtilities
@@ -46,29 +46,23 @@ extension BitSet: Swift.Sequence {
     }
 
     public struct Iterator: IteratorProtocol {
-        internal let bitset: BitSet
-        internal var position: UInt
+        @usableFromInline
+        internal var base: Bitset.Iterator
 
         @usableFromInline
         internal init(_ bitset: BitSet) {
-            self.bitset = bitset
-            self.position = 0
+            self.base = bitset._base.makeIterator()
         }
 
         @usableFromInline
         internal init(_bitset: BitSet, from start: Index) {
             precondition(start._value <= _bitset._endValue, "Invalid index")
-            self.bitset = _bitset
-            self.position = start._value
+            self.base = _bitset._base.makeIterator(from: BitSet._ordinal(start._value))
         }
 
+        @inlinable
         public mutating func next() -> Int? {
-            guard let member = bitset._member(atOrAfter: position) else {
-                position = bitset._endValue
-                return nil
-            }
-            position = member &+ 1
-            return Int(truncatingIfNeeded: member)
+            base.next().map { Int(bitPattern: $0) }
         }
     }
 }
