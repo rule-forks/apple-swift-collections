@@ -239,10 +239,23 @@ extension _Members where Element: Swift::Comparable {
     }
 }
 
+extension _Members {
+    @inlinable
+    internal func _contentsEqual(_ other: Self) -> Bool {
+        _storage.members.withSpan { (left: Span<Element>) -> Bool in
+            other._storage.members.withSpan { (right: Span<Element>) -> Bool in
+                guard left.count == right.count else { return false }
+                for index in left.indices where left[index] != right[index] { return false }
+                return true
+            }
+        }
+    }
+}
+
 extension _Members: Swift::Hashable {
     @inlinable
     internal static func == (left: Self, right: Self) -> Bool {
-        left.identity == right.identity || left.elementsEqual(right)
+        left.identity == right.identity || left._contentsEqual(right)
     }
 
     @inlinable
