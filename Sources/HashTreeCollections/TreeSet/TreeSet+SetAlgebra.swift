@@ -155,8 +155,13 @@ extension TreeSet {
             return self.filter { other.contains($0) }
         }
 
-        let other = TreeSet(other)
-        return intersection(other)
+        var result = __SetPersistent<_Member<Element>>()
+        for item in other {
+            if let held = _set.trie.entry(key: _Member(item)) {
+                result.insert(held.key)
+            }
+        }
+        return TreeSet(_set: result)
     }
 }
 

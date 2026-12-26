@@ -33,6 +33,14 @@ struct `Tree Tests` {
     }
 
     @Test
+    func `the intersection with a sequence holds the members of the set`() {
+        let set: TreeSet = [Colliding(id: 1, note: "held"), Colliding(id: 2, note: "held")]
+        let common = set.intersection([Colliding(id: 1, note: "asked"), Colliding(id: 3, note: "asked")])
+        #expect(common.map(\.note) == ["held"])
+        #expect(common.map(\.id) == [1])
+    }
+
+    @Test
     func `a throwing update keeps the value it changed`() {
         struct Stopped: Swift.Error {}
         var dictionary: TreeDictionary<Int, Int> = [:]
